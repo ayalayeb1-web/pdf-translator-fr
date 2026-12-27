@@ -15,6 +15,18 @@ class SceneMood {
   static SceneMood of(String lang, String level, Brightness b) {
     final dark = b == Brightness.dark;
     final i = const ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].indexOf(level).clamp(0, 5);
+    if (lang == 'de') {
+      // Black Forest and Rhine: dark fir ridges, river mist.
+      const moods = [
+        SceneMood(sky: [Color(0xFFF0D6CC), Color(0xFFF7ECE3)], sun: Color(0xFFEF8F63), layers: [Color(0xFFC9C3BE), Color(0xFF9FA59A), Color(0xFF6C7A68), Color(0xFF3F4D3F)], mist: Color(0xFFF7ECE3)),
+        SceneMood(sky: [Color(0xFFC8DCEA), Color(0xFFEFF1EC)], sun: Color(0xFFF4C766), layers: [Color(0xFFB7C4C9), Color(0xFF8DA19A), Color(0xFF5E7768), Color(0xFF34493B)], mist: Color(0xFFEFF1EC)),
+        SceneMood(sky: [Color(0xFF9AC2DE), Color(0xFFECF2EE)], sun: Color(0xFFFFD77E), layers: [Color(0xFFAFC2B0), Color(0xFF7E9C80), Color(0xFF527656), Color(0xFF2E4A33)], mist: Color(0xFFECF2EE)),
+        SceneMood(sky: [Color(0xFFE3A487), Color(0xFFF6DCC4)], sun: Color(0xFFFFE0A6), layers: [Color(0xFFC79F8A), Color(0xFF9A7A68), Color(0xFF6A5648), Color(0xFF3E3330)], mist: Color(0xFFF6DCC4)),
+        SceneMood(sky: [Color(0xFF4E4F78), Color(0xFFD69A92)], sun: Color(0xFFF7CBA8), layers: [Color(0xFF7A7398), Color(0xFF575378), Color(0xFF393656), Color(0xFF211F36)], mist: Color(0xFFD69A92)),
+        SceneMood(sky: [Color(0xFF121B32), Color(0xFF2E3D63)], sun: Color(0xFFF2ECD6), layers: [Color(0xFF2E3C60), Color(0xFF222E4B), Color(0xFF182237), Color(0xFF0F1524)], mist: Color(0xFF2E3D63), night: true),
+      ];
+      return dark ? moods[5] : moods[i];
+    }
     if (lang == 'it') {
       // Tuscany: rolling green-gold hills, cypress rows, ochre villas.
       const moods = [
@@ -103,7 +115,7 @@ class _LandscapePainter extends CustomPainter {
     for (var k = 1; k <= 4; k++) {
       final f = (0.6 + r.nextDouble() * 1.4) * k / w * math.pi * 2;
       final ph = r.nextDouble() * 6.283;
-      final a = (lang == 'ja' ? 1.0 : lang == 'it' ? 0.75 : 0.55) / (k * k * 0.9);
+      final a = (lang == 'ja' ? 1.0 : lang == 'it' || lang == 'de' ? 0.75 : 0.55) / (k * k * 0.9);
       y += math.sin(x * f + ph) * a;
     }
     return y;
@@ -146,7 +158,7 @@ class _LandscapePainter extends CustomPainter {
     final n = m.layers.length;
     for (var l = 0; l < n; l++) {
       final base = h * (horizon + l * (0.11 + (lang == 'es' ? 0.0 : 0.01)));
-      final amp = h * (lang == 'ja' ? (0.09 - l * 0.012) : lang == 'it' ? (0.05 - l * 0.006) : (0.035 - l * 0.004));
+      final amp = h * (lang == 'ja' ? (0.09 - l * 0.012) : lang == 'it' || lang == 'de' ? (0.05 - l * 0.006) : (0.035 - l * 0.004));
       final shift = parallax * (0.08 + l * 0.12);
       final path = Path()..moveTo(0, h);
       for (double x = 0; x <= w + 8; x += 8) {
@@ -167,7 +179,7 @@ class _LandscapePainter extends CustomPainter {
   void _details(Canvas canvas, Size s, int l, double base, double amp, double shift) {
     final r = math.Random(seed * 7 + l);
     final paint = Paint()..color = Color.lerp(m.layers[l], Colors.black, 0.18)!;
-    final count = lang == 'ja' ? 26 : lang == 'it' ? 22 : 14;
+    final count = lang == 'ja' || lang == 'de' ? 26 : lang == 'it' ? 22 : 14;
     for (var i = 0; i < count; i++) {
       final x = r.nextDouble() * s.width;
       final y = base - amp * (1 + _ridge(x + shift, l, s.width));
@@ -196,7 +208,7 @@ class _LandscapePainter extends CustomPainter {
             Paint()..color = const Color(0xFFB4553A),
           );
         }
-      } else if (lang == 'ja') {
+      } else if (lang == 'ja' || lang == 'de') {
         // cedar: a tall slim triangle
         final hgt = 14 + r.nextDouble() * 22.0 * (l - 1);
         final path = Path()

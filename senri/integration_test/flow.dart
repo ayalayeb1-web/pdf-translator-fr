@@ -66,7 +66,7 @@ Future<AppState> runFlow(WidgetTester t, {required Desktop desktop}) async {
   // ---- onboarding
   await shot(t, '01-onboarding-langue');
   final flowLang = Platform.environment['SENRI_FLOW_LANG'] ?? 'es';
-  await tapText(t, const {'es': 'Espagnol · Español', 'it': 'Italien · Italiano', 'ja': 'Japonais · 日本語'}[flowLang]!);
+  await tapText(t, const {'es': 'Espagnol · Español', 'it': 'Italien · Italiano', 'ja': 'Japonais · 日本語', 'de': 'Allemand · Deutsch'}[flowLang]!);
   await tapText(t, 'Continuer');
   await tapText(t, 'Je débute');
   await tapText(t, 'Continuer');

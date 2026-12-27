@@ -15,12 +15,12 @@ Course load(String code) => Course.fromJson(jsonDecode(File('assets/content/$cod
 
 void main() {
   group('content', () {
-    for (final code in ['ja', 'es', 'it']) {
-      test('$code course parses with written A1/A2 and syllabus B1+', () {
+    for (final code in ['ja', 'es', 'it', 'de']) {
+      test('$code course parses: written lessons from A1, C2 is a syllabus', () {
         final c = load(code);
         expect(c.levels.map((l) => l.id), ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']);
         expect(c.level('A1').written, isTrue);
-        expect(c.level('B1').written, isFalse);
+        expect(c.level('C2').written, isFalse);
         expect(c.writtenLessons.length, greaterThan(30));
         for (final l in c.writtenLessons) {
           expect(l.objective, isNotEmpty);
@@ -37,7 +37,7 @@ void main() {
 
   test('dialogues: seven scenes per language, every learner turn has a right answer and explained wrong ones', () {
     final all = Dialogue.parse(File('assets/content/dialogues.json').readAsStringSync());
-    for (final code in ['ja', 'es', 'it']) {
+    for (final code in ['ja', 'es', 'it', 'de']) {
       expect(all[code]!.length, 7, reason: code);
       for (final d in all[code]!) {
         expect(d.choiceCount, greaterThan(0));
@@ -52,7 +52,7 @@ void main() {
 
   test('accent coach: six key sounds per language, each with examples', () {
     final all = AccentPoint.parse(File('assets/content/accent.json').readAsStringSync());
-    for (final code in ['ja', 'es', 'it']) {
+    for (final code in ['ja', 'es', 'it', 'de']) {
       expect(all[code]!.length, 6, reason: code);
       for (final p in all[code]!) {
         expect(p.examples.length, greaterThanOrEqualTo(4), reason: p.id);
@@ -82,6 +82,13 @@ void main() {
       expect(AnswerCheck.check('manana', 'mañana', lang: 'es').correct, isTrue);
       expect(AnswerCheck.check('¡Hola!', 'hola', lang: 'es').note, isNull);
       expect(AnswerCheck.check('', 'hola', lang: 'es').correct, isFalse);
+    });
+    test('German accepts ae/oe/ue/ss for umlauts but says so', () {
+      final r = AnswerCheck.check('Bruetchen', 'Brütchen', lang: 'de');
+      expect(r.correct, isTrue);
+      expect(r.note, contains('Brütchen'));
+      expect(AnswerCheck.check('strasse', 'Straße', lang: 'de').correct, isTrue);
+      expect(AnswerCheck.check('Apotheke', 'Apotheke', lang: 'de').note, isNull);
     });
     test('Italian accepts missing accents but says so', () {
       final r = AnswerCheck.check('caffe', 'il caffè', lang: 'it');

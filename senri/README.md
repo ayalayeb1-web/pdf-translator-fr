@@ -1,6 +1,6 @@
 # Senri
 
-Application de bureau **Windows** (Flutter) pour apprendre le **japonais**, l'**espagnol d'Espagne** et l'**italien**, du niveau A1 au C2.
+Application de bureau **Windows** (Flutter) pour apprendre le **japonais**, l'**espagnol d'Espagne**, l'**italien** et l'**allemand** (orienté immigration, avec un module d'allemand de la pharmacie), du niveau A1 au C2.
 
 - Onboarding : langue, niveau (avec un test court en option), objectif, temps par jour, puis la première leçon.
 - « Aujourd'hui » : *Continuer mon apprentissage*, objectif du jour, défi de la semaine, points à consolider. Tout est calculé à partir de l'activité réelle.

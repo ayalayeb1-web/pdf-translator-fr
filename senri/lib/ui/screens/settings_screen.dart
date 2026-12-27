@@ -30,7 +30,7 @@ class SettingsScreen extends StatelessWidget {
           else if (voices.isEmpty)
             _Row(
               title: 'Aucune voix ${app.language.locale} installée',
-              subtitle: 'Windows : Paramètres → Heure et langue → Voix → Ajouter des voix → ${const {'ja': 'Japonais', 'es': 'Espagnol (Espagne)', 'it': 'Italien (Italie)'}[app.lang]}. Redémarrez ensuite Senri.',
+              subtitle: 'Windows : Paramètres → Heure et langue → Voix → Ajouter des voix → ${const {'ja': 'Japonais', 'es': 'Espagnol (Espagne)', 'it': 'Italien (Italie)', 'de': 'Allemand (Allemagne)'}[app.lang]}. Redémarrez ensuite Senri.',
               warn: true,
             )
           else
@@ -63,14 +63,14 @@ class SettingsScreen extends StatelessWidget {
                   app.speech.normalRate = v;
                   app.speech.slowRate = (v * 0.64).clamp(0.15, 1.0);
                 },
-                onChangeEnd: (_) => app.speech.speak(const {'ja': 'ゆっくり話してください。', 'es': 'Más despacio, por favor.', 'it': 'Più piano, per favore.'}[app.lang]!),
+                onChangeEnd: (_) => app.speech.speak(const {'ja': 'ゆっくり話してください。', 'es': 'Más despacio, por favor.', 'it': 'Più piano, per favore.', 'de': 'Bitte etwas langsamer.'}[app.lang]!),
               ),
             ),
           ),
           _Row(
             title: 'Tester',
             subtitle: 'Écoutez une phrase type à vitesse naturelle puis lente.',
-            trailing: SpeakButtons(const {'ja': '駅はどこですか。', 'es': '¿Dónde está la estación?', 'it': 'Dov\'è la stazione?'}[app.lang]!),
+            trailing: SpeakButtons(const {'ja': '駅はどこですか。', 'es': '¿Dónde está la estación?', 'it': 'Dov\'è la stazione?', 'de': 'Wo ist die nächste Apotheke?'}[app.lang]!),
           ),
         ]),
         _Group(title: 'Pratique', icon: Icons.bolt_rounded, children: [
@@ -242,6 +242,7 @@ class _VoicePicker extends StatelessWidget {
     'ja': 'こんにちは。今日はいい天気ですね。',
     'es': 'Hola, ¿qué tal? Hoy hace un día estupendo.',
     'it': 'Ciao, come stai? Oggi è una bellissima giornata.',
+    'de': 'Guten Tag! Wie kann ich Ihnen helfen?',
   };
 
   @override

@@ -52,7 +52,16 @@ class StudyLanguage {
     examLabel: 'CILS',
     regionNote: 'Italien standard',
   );
-  static const all = [ja, es, it];
+  static const de = StudyLanguage(
+    code: 'de',
+    locale: 'de-DE',
+    name: 'Allemand',
+    nativeName: 'Deutsch',
+    glyph: 'ß',
+    examLabel: 'DTZ',
+    regionNote: 'Allemand standard (Allemagne)',
+  );
+  static const all = [ja, es, it, de];
   static StudyLanguage of(String code) => all.firstWhere((l) => l.code == code, orElse: () => ja);
 }
 

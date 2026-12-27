@@ -22,6 +22,7 @@ Future<AppState> bootstrap(Desktop desktop, {bool inMemory = false}) async {
     Course.load('ja'),
     Course.load('es'),
     Course.load('it'),
+    Course.load('de'),
     Dialogue.load(),
     AccentPoint.load(),
   ]);
@@ -29,11 +30,11 @@ Future<AppState> bootstrap(Desktop desktop, {bool inMemory = false}) async {
   await speech.init();
   final state = AppState(
     store: results[0] as Store,
-    courses: {'ja': results[1] as Course, 'es': results[2] as Course, 'it': results[3] as Course},
+    courses: {'ja': results[1] as Course, 'es': results[2] as Course, 'it': results[3] as Course, 'de': results[4] as Course},
     speech: speech,
     desktop: desktop,
-    allDialogues: results[4] as Map<String, List<Dialogue>>,
-    allAccent: results[5] as Map<String, List<AccentPoint>>,
+    allDialogues: results[5] as Map<String, List<Dialogue>>,
+    allAccent: results[6] as Map<String, List<AccentPoint>>,
   );
   await state.load();
   if (state.onboarded && state.notifications && state.dueCount > 0) {

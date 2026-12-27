@@ -38,7 +38,7 @@ L'export JSON complet se fait dans Paramètres → Données.
 
 ## Pédagogie
 
-- **Niveaux** : CECRL A1 à C2, avec repères JLPT (N5 → N1) et DELE. Les niveaux A1 et A2 sont rédigés : 90 leçons de japonais, 51 d'espagnol et 35 d'italien (repères CILS). B1 à C2 sont affichés comme programme, clairement marqués et sans contenu factice.
+- **Niveaux** : CECRL A1 à C2, avec repères JLPT (N5 → N1) et DELE. Les niveaux A1 et A2 sont rédigés : 90 leçons de japonais, 51 d'espagnol, 35 d'italien (repères CILS) et 51 d'allemand de A1 à B2 (A1–B1 : vie en Allemagne et démarches, niveau DTZ ; B2 : allemand de la pharmacie pour l'Approbation ; C1 : programme de la Fachsprachprüfung) — tools/german_course.py. B1 à C2 sont affichés comme programme, clairement marqués et sans contenu factice.
 - **Objectif vérifiable** pour chaque leçon, rappelé au début et évalué à la fin.
 - **Activités actives** : reconnaissance, écoute (choisir ce qu'on entend), production écrite, phrase à trous, remise en ordre, compréhension de texte.
 - **Adaptation aux erreurs** : un exercice raté revient en fin de leçon (« seconde chance ») et la carte repart en boîte 0 avec retour dans 10 minutes. Les cartes ratées plusieurs fois sont « fragiles » et passent en priorité.

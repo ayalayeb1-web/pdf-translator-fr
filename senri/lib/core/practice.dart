@@ -39,7 +39,7 @@ class Practice {
 
   /// Activities for one lesson. [pool] supplies distractors from the whole course.
   List<PracticeStep> build(Lesson lesson, List<Item> pool, {required String lang}) {
-    final typeTerm = lang == 'es' || lang == 'it';
+    final typeTerm = lang == 'es' || lang == 'it' || lang == 'de';
     final sep = lang == 'ja' ? '' : ' ';
     final meanings = pool.map((i) => i.meaning).where((m) => m.isNotEmpty).toList();
     final terms = pool.map((i) => i.term).toList();
@@ -135,9 +135,11 @@ class AnswerCheck {
       .replaceAll('ou', 'o')
       .replaceAllMapped(RegExp(r'([aeiou])\1+'), (m) => m[1]!);
 
+  static String _umlautFree(String s) => s.replaceAll('ä', 'ae').replaceAll('ö', 'oe').replaceAll('ü', 'ue').replaceAll('ß', 'ss');
+
   static String stripAccents(String s) {
-    const from = 'áéíóúüñàèìòùÁÉÍÓÚÜÑÀÈÌÒÙ';
-    const to = 'aeiouunaeiouAEIOUUNAEIOU';
+    const from = 'áéíóúüñàèìòùäöÁÉÍÓÚÜÑÀÈÌÒÙÄÖ';
+    const to = 'aeiouunaeiouaoAEIOUUNAEIOUAO';
     final b = StringBuffer();
     for (final ch in s.split('')) {
       final i = from.indexOf(ch);
@@ -153,6 +155,10 @@ class AnswerCheck {
     for (final v in variants.isEmpty ? [expected] : variants) {
       if (_basic(given) == _basic(v)) return AnswerCheck(true);
       if (lang == 'ja' && _romaji(given) == _romaji(v)) return AnswerCheck(true);
+      // German keyboards are not always at hand: ae/oe/ue/ss (or plain vowels) are accepted, with a note
+      if (lang == 'de' && (_umlautFree(_basic(given)) == _umlautFree(_basic(v)) || stripAccents(_basic(given)) == stripAccents(_basic(v)))) {
+        return AnswerCheck(true, note: 'Accepté — attention aux umlauts : « $v »');
+      }
       if ((lang == 'es' || lang == 'it') && stripAccents(_basic(given)) == stripAccents(_basic(v))) {
         return AnswerCheck(true, note: 'Accepté — attention aux accents : « $v »');
       }

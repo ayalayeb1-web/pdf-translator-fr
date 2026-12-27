@@ -42,6 +42,7 @@ class Palette extends ThemeExtension<Palette> {
 
   static Color accentFor(String lang, Brightness b) => switch (lang) {
         'es' => b == Brightness.light ? const Color(0xFFC2611A) : const Color(0xFFF0A048), // saffron / terracotta
+        'de' => b == Brightness.light ? const Color(0xFF2F5D8C) : const Color(0xFF86B1E0), // Rhine blue
         'it' => b == Brightness.light ? const Color(0xFF2E7A55) : const Color(0xFF6CC79A), // Tuscan cypress green
         _ => b == Brightness.light ? const Color(0xFFC63D2B) : const Color(0xFFF07A62), // shu vermilion
       };

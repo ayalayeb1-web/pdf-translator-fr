@@ -40,6 +40,9 @@ class VoiceInfo {
           'ja-jp': 'Japon',
           'it-it': 'Italie',
           'it-ch': 'Suisse',
+          'de-de': 'Allemagne',
+          'de-at': 'Autriche',
+          'de-ch': 'Suisse',
         }[l] ??
         locale;
   }

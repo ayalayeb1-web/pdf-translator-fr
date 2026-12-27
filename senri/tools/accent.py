@@ -87,8 +87,35 @@ IT = [
            ("telefono", "te-LÉ-fo-no", "téléphone")]),
 ]
 
+DE = [
+    point("de-umlaut", "ü et ö", "Tür · schön",
+          "ü se prononce comme le « u » français (lèvres arrondies, langue en avant), ö comme le « eu » de « peu ». Ne les confondez pas avec u (« ou ») et o : schon (déjà) ≠ schön (beau).",
+          [("für", "« fur »", "pour"), ("Tür", "« tur »", "porte"), ("müde", "« muude »", "fatigué"), ("schon", "« chon »", "déjà"),
+           ("schön", "« cheun »", "beau"), ("Brötchen", "« breutchen »", "petit pain")]),
+    point("de-ch", "Les deux « ch »", "ich ≠ ach",
+          "Après i, e, ä, ö, ü et les consonnes, ch est doux, comme un « ch » chuchoté avec la langue haute (ich, Milch). Après a, o, u, au, il est rauque, au fond de la gorge (acht, Buch).",
+          [("ich", "ch doux", "je"), ("Milch", "ch doux", "lait"), ("Küche", "ch doux", "cuisine"), ("acht", "ch rauque", "huit"),
+           ("Buch", "ch rauque", "livre"), ("Nacht", "ch rauque", "nuit")]),
+    point("de-length", "Voyelles longues et courtes", "Staat ≠ Stadt",
+          "Une voyelle suivie d'une seule consonne, d'un h ou doublée est longue ; devant deux consonnes, elle est brève. La durée change le sens.",
+          [("Staat", "a long", "État"), ("Stadt", "a bref", "ville"), ("Miete", "i long", "loyer"), ("Mitte", "i bref", "milieu"),
+           ("Ofen", "o long", "four"), ("offen", "o bref", "ouvert")]),
+    point("de-final", "Consonnes finales dures", "Tag → « Tak »",
+          "En fin de mot ou de syllabe, b, d, g se prononcent p, t, k : Tag = « Tak », Hund = « Hunt », gelb = « gelp ». C'est l'Auslautverhärtung.",
+          [("Tag", "« tak »", "jour"), ("Hund", "« hunt »", "chien"), ("gelb", "« gelp »", "jaune"), ("Kind", "« kint »", "enfant"),
+           ("abends", "« apents »", "le soir")]),
+    point("de-sp-st", "sp et st en début de mot", "Straße · Sport",
+          "En début de mot (ou de mot composé), sp et st se prononcent « chp » et « cht » : Straße = « Chtrasse ». À l'intérieur d'un mot, ils restent s-p, s-t (Fenster).",
+          [("Straße", "« chtrasse »", "rue"), ("Sport", "« chport »", "sport"), ("spät", "« chpèt »", "tard"), ("Stadt", "« chtat »", "ville"),
+           ("Apotheke", "« apotéke »", "pharmacie"), ("Fenster", "s-t", "fenêtre")]),
+    point("de-ei-ie", "ei et ie", "drei · vier",
+          "ei (et ai) se prononce « aï » ; ie se prononce « i » long. Lisez la seconde lettre : drei = « draï », vier = « fir ». Ne les inversez pas : Wein (vin) ≠ wie (comment).",
+          [("drei", "« draï »", "trois"), ("Arbeit", "« arbaït »", "travail"), ("vier", "« fir »", "quatre"), ("Miete", "« mite »", "loyer"),
+           ("Brief", "« brif »", "lettre"), ("Wein", "« vaïn »", "vin")]),
+]
+
 if __name__ == "__main__":
-    data = {"ja": JA, "es": ES, "it": IT}
+    data = {"ja": JA, "es": ES, "it": IT, "de": DE}
     for lang, pts in data.items():
         ids = [p["id"] for p in pts]
         assert len(ids) == len(set(ids)) and all(p["examples"] for p in pts), lang
