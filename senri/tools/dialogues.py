@@ -570,7 +570,7 @@ DE = [
           [("Für wen ist das Medikament?", "Pour qui est le médicament ?"), ("einnehmen", "prendre (un médicament)"), ("Ich empfehle Ihnen…", "Je vous conseille…"),
            ("ohne ärztlichen Rat", "sans avis médical")]),
     scene("de-arzt-telefon", "Rücksprache mit der Ärztin", "B2", "☎️", "Un appel depuis l'officine", "La Dr Lang",
-          "Ce dialogue entre pharmacien et médecin à propos d'une ordonnance est un exercice typique de la Fachsprachprüfung. Pensez ensuite à documenter l'intervention.",
+          "Appeler le cabinet pour clarifier une ordonnance fait partie du quotidien en officine ; pensez ensuite à documenter l'échange. À la Fachsprachprüfung, l'entretien professionnel se déroule, lui, entre pharmaciens.",
           [me("Présentez-vous et dites pourquoi vous appelez.",
               ("Guten Tag, hier ist Frau Haddad von der Stern-Apotheke. Ich rufe wegen eines Rezepts für Herrn Weber an.", "Bonjour, c'est Mme Haddad de la pharmacie Stern. J'appelle au sujet d'une ordonnance pour M. Weber.", True),
               ("Hallo, ich bin die Apotheke.", "Bonjour, je suis la pharmacie.", False, "Présentez-vous avec votre nom et votre pharmacie, puis l'objet de l'appel."),

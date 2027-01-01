@@ -301,7 +301,7 @@ class _OnboardingState extends State<Onboarding> {
                 'ja': 'A1 · JLPT N5 — hiragana, katakana, premières phrases',
                 'es': 'A1 · DELE A1 — se présenter, premières phrases',
                 'it': 'A1 · CILS A1 — se présenter, commander au bar',
-                'de': 'A1 · Start Deutsch 1 — se présenter, formulaires, démarches',
+                'de': 'A1 · en partant de zéro — sons, premiers mots, se présenter',
               }[lang]!,
               icon: Icons.spa_rounded,
               selected: level == 'A1',

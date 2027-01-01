@@ -78,6 +78,7 @@ Future<AppState> runFlow(WidgetTester t, {required Desktop desktop}) async {
   await waitFor(t, () => state.activeLesson != null);
   await settle(t);
   expect(state.activeLesson, isNotNull);
+  final teachesWords = state.activeLesson!.items.isNotEmpty; // German starts with a sounds lesson
   expect(state.lang, flowLang);
 
   // ---- lesson: discover, then practise until the result screen
@@ -110,7 +111,7 @@ Future<AppState> runFlow(WidgetTester t, {required Desktop desktop}) async {
   expect(find.text('LEÇON TERMINÉE'), findsOneWidget);
   await shot(t, '06-lecon-resultat');
   expect(state.completed.length, 1, reason: 'lesson stored in SQLite');
-  expect(state.cards, isNotEmpty, reason: 'items scheduled for review');
+  if (teachesWords) expect(state.cards, isNotEmpty, reason: 'items scheduled for review');
   await tapText(t, 'Retour');
 
   // ---- every section through the keyboard shortcuts

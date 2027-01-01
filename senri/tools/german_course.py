@@ -10,6 +10,42 @@ import os
 from italian_course import UNIT_COLORS, check, grammar, reading, vocab
 
 A1 = [
+    # for absolute beginners: no "order" exercise here, nothing assumes prior German
+    {"title": "Ganz von vorn", "icon": "🌱", "lessons": [
+        grammar("de-a0-laute", "Reading German aloud", "ei · ie · eu · au · z · w",
+                "Good news: German is read almost exactly as it is written. Learn a few letter groups and you can read any word. "
+                "ei sounds like English \"eye\", ie like \"ee\", eu like \"oy\", au like \"ow\". z is always \"ts\", w is \"v\". "
+                "Listen to each example, then repeat it aloud.",
+                [("drei", "three (ei = eye)"), ("vier", "four (ie = ee)"), ("heute", "today (eu = oy)"), ("Haus", "house (au = ow)"),
+                 ("zwei", "two (z = ts, w = v)"), ("Wasser", "water (w = v)")],
+                [("dr＿", ["ei", "ie", "eu", "au"], "ei", "three"), ("v＿r", ["ie", "ei", "eu", "au"], "ie", "four"),
+                 ("h＿te", ["eu", "ei", "ie", "au"], "eu", "today"), ("H＿s", ["au", "eu", "ie", "ei"], "au", "house"),
+                 ("＿wei", ["z", "s", "c", "t"], "z", "two"), ("＿asser", ["W", "V", "F", "B"], "W", "water")], []),
+        grammar("de-a0-umlaut", "The special letters", "ä · ö · ü · ß · ch · sch",
+                "ü is the French u in \"rue\", ö is the French eu in \"peu\", ä is close to è. ß is simply a sharp ss. "
+                "sch sounds like English \"sh\". ch after i or e is a soft hiss (ich); after a, o, u it is rough, in the throat (Buch).",
+                [("Tür", "door"), ("schön", "beautiful"), ("Mädchen", "girl"), ("Straße", "street"), ("ich", "I"), ("Schule", "school"), ("Buch", "book")],
+                [("T＿r", ["ü", "u", "ö", "o"], "ü", "door"), ("sch＿n", ["ö", "o", "ü", "ä"], "ö", "beautiful"),
+                 ("M＿dchen", ["ä", "ö", "ü", "a"], "ä", "girl"), ("Stra＿e", ["ß", "b", "z", "ch"], "ß", "street"),
+                 ("i＿", ["ch", "sch", "g", "k"], "ch", "I"), ("＿ule", ["Sch", "Ch", "St", "Sp"], "Sch", "school")], []),
+        vocab("de-a0-bekannt", "Words you already know", [
+            ("die Apotheke", "pharmacy"), ("das Medikament", "medicine"), ("die Tablette", "tablet"), ("die Allergie", "allergy"),
+            ("der Patient", "patient"), ("das Vitamin", "vitamin"), ("der Kaffee", "coffee"), ("das Hotel", "hotel"),
+        ]),
+        vocab("de-a0-hilfe", "Survival phrases", [
+            ("Ich verstehe nicht.", "I don't understand."), ("Langsam, bitte.", "Slowly, please."), ("Noch einmal, bitte.", "Once more, please."),
+            ("Was bedeutet das?", "What does that mean?"), ("Ich lerne Deutsch.", "I'm learning German."), ("Ich weiß nicht.", "I don't know."),
+            ("Sprechen Sie Englisch?", "Do you speak English?"), ("Hilfe!", "Help!"),
+        ]),
+        grammar("de-a0-pronomen", "I, you, he, she", "ich · du · er · sie · es · wir · ihr · Sie",
+                "These little words say who is acting: ich (I), du (you, to a friend or child), er (he), sie (she), es (it), wir (we), ihr (you all). "
+                "Sie with a capital S is the polite \"you\", like French vous: use it with every patient. The verb ending changes with the person; for now just recognise it.",
+                [("ich lerne", "I learn"), ("du lernst", "you learn (friend)"), ("er lernt", "he learns"), ("wir lernen", "we learn"), ("Sie lernen", "you learn (polite)")],
+                [("＿ lerne Deutsch.", ["Ich", "Du", "Er", "Wir"], "Ich", "I'm learning German."),
+                 ("＿ lernst Deutsch.", ["Du", "Ich", "Er", "Wir"], "Du", "You're learning German. (to a friend)"),
+                 ("＿ lernen Deutsch.", ["Wir", "Ich", "Du", "Er"], "Wir", "We're learning German."),
+                 ("Lernen ＿ Deutsch?", ["Sie", "ich", "du", "er"], "Sie", "Are you learning German? (polite)")], []),
+    ]},
     {"title": "Hallo!", "icon": "👋", "lessons": [
         vocab("de-a1-gruss", "Greetings", [
             ("hallo", "hello"), ("guten Morgen", "good morning"), ("guten Tag", "hello (formal)"), ("guten Abend", "good evening"),
@@ -434,8 +470,8 @@ B2 = [
 OUTLINE = {
     "C1": [
         ("Fachsprachprüfung Pharmazie", "🎓", [("de-c1-fsp-beratung", "Patient counselling (exam)", "Beratungsgespräch mit einem Patienten simulieren"),
-                                              ("de-c1-fsp-arzt", "Talking to a doctor (exam)", "Fachgespräch Apotheker – Arzt über ein Rezeptproblem"),
-                                              ("de-c1-fsp-doku", "Written documentation (exam)", "Dokumentation einer pharmazeutischen Intervention"),
+                                              ("de-c1-fsp-kollegen", "Pharmacist to pharmacist (exam)", "Gespräch unter Apothekern, Fachbegriffe in Laiensprache übersetzen"),
+                                              ("de-c1-fsp-notiz", "Written note (exam)", "Schriftliche Notiz zu einem Patientenfall"),
                                               ("de-c1-amtssprache", "Official letters", "Bescheide verstehen, Widerspruch einlegen")]),
         ("Lesen", "📖", [("de-c1-lesen", "Reading: a medical guideline", "an excerpt of a treatment guideline")]),
     ],
@@ -448,11 +484,11 @@ OUTLINE = {
 }
 
 LEVEL_INFO = [
-    ("A1", "Start Deutsch 1", "Beginner", "Introductions, forms, family, flat, shopping, daily routine"),
+    ("A1", "Start Deutsch 1", "Beginner", "From zero: sounds, first words, introductions, forms, family, shopping, daily routine"),
     ("A2", "DTZ A2", "Elementary", "Doctor, offices and appointments, work, looking for a flat"),
     ("B1", "DTZ B1", "Intermediate", "Formal emails, life in Germany, at work — the level for settlement and citizenship"),
     ("B2", "B2 + Pharmazie", "Upper-intermediate", "Pharmacy German: dosage, package leaflets, counselling, interactions, calling doctors"),
-    ("C1", "FSP Pharmazie", "Advanced", "Fachsprachprüfung for pharmacists: counselling, doctor talk, documentation"),
+    ("C1", "FSP Pharmazie", "Advanced", "Fachsprachprüfung for pharmacists: patient talk, written note, pharmacist-to-pharmacist talk"),
     ("C2", "Goethe C2", "Mastery", "Idioms, regional German, literature"),
 ]
 
