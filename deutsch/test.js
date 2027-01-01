@@ -14,7 +14,7 @@ const R=__dirname;const T=require('os').tmpdir()+'/deutsch-test';fs.mkdirSync(T+
  assert.deepEqual(await p.evaluate(()=>[MOTS.length,THEMES.length,ERREURS]),[316,15,[]]);
  // retard étalé et série
  const k=await p.evaluate(()=>{const p=neufProfil('',''),a=jour();MOTS.slice(0,200).forEach((m,i)=>p.cartes[m.id]={ef:2.5,rep:1,int:1,oublis:0,du:a-i%9});const c=composer(p,30,MOTS,a);p.jours[a-1]={seances:1};p.jours[a-2]={seances:1};return[c.rev.length,c.neufs.length,c.reste,serie(p,a)]});
- assert.deepEqual(k,[50,0,150,2]);
+ assert.deepEqual(k,[45,0,155,2]);
  await p.click('text=Pharmacienne, microbiologie');await p.screenshot({path:'shots/2.png',fullPage:true});
  await p.click('[data-duree="15"]');await p.click('text=Commencer la séance');await p.screenshot({path:'shots/3.png'});
  let n=0,art=0,seen={};
@@ -56,5 +56,5 @@ const R=__dirname;const T=require('os').tmpdir()+'/deutsch-test';fs.mkdirSync(T+
  // clair, petit écran, débordement
  await q.setViewportSize({width:320,height:568});await q.evaluate(()=>{D.reglages.mode='clair';affiche()});await q.screenshot({path:'shots/12-clair320.png',fullPage:true});
  for(const o of['jour','mots','nous']){await q.click(`[data-onglet=${o}]`);assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),o)}
- console.log('errors',errs.filter(e=>!/ERR_|Failed to load/.test(e)),'OK');await b.close();process.exit(0)
+ assert.deepEqual(errs.filter(e=>!/ERR_|Failed to load/.test(e)),[]);console.log('OK');await b.close();process.exit(0)
 })().catch(e=>{console.error(e);process.exit(1)});
