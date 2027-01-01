@@ -34,7 +34,7 @@ Stockée dans `%APPDATA%\com.senri\senri\` sous Windows. Le chemin exact est aff
 | mistakes | historique des erreurs : consigne, réponse donnée, réponse attendue |
 | recordings | enregistrements du Speaking Lab et avis de l'apprenant |
 
-L'export JSON complet se fait dans Paramètres → Données.
+L'export et l'import JSON complets se font dans Paramètres → Données.
 
 ## Pédagogie
 

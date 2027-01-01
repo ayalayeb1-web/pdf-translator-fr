@@ -12,5 +12,6 @@ void main() {
     final desktop = await Desktop.init(headless: true);
     final state = await runFlow(t, desktop: desktop);
     expect(state.onboarded, isTrue);
+    await runReview(t, state);
   });
 }

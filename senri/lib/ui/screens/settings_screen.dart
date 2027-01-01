@@ -10,6 +10,55 @@ import '../../core/app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
 
+Future<File> _export(AppState app) async {
+  final dir = await getApplicationDocumentsDirectory();
+  final f = File(p.join(dir.path, 'senri-export-${DateTime.now().millisecondsSinceEpoch}.json'));
+  return f.writeAsString(await app.store.exportJson());
+}
+
+// shortcut: lists the exports found in Documents; use a file picker package if learners keep them elsewhere
+Future<void> _import(BuildContext context, AppState app) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final dir = await getApplicationDocumentsDirectory();
+  final files = dir.listSync().whereType<File>().where((f) => RegExp(r'^senri-export-.*\.json$').hasMatch(p.basename(f.path))).toList()
+    ..sort((a, b) => b.lastModifiedSync().compareTo(a.lastModifiedSync()));
+  if (files.isEmpty) {
+    messenger.showSnackBar(SnackBar(content: Text('Aucun export trouvé. Placez votre fichier senri-export-….json dans ${dir.path}')));
+    return;
+  }
+  if (!context.mounted) return;
+  final chosen = await showDialog<File>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text('Quel export reprendre ?', style: ctx.text.headlineSmall),
+      content: SizedBox(
+        width: 520,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Il remplacera vos données actuelles, pour toutes les langues. Une copie des données actuelles sera d’abord enregistrée dans Documents.', style: ctx.text.bodyMedium),
+          const SizedBox(height: 12),
+          Flexible(
+            child: ListView(shrinkWrap: true, children: [
+              for (final f in files)
+                ListTile(title: Text(p.basename(f.path)), subtitle: Text('Modifié le ${f.lastModifiedSync().toString().substring(0, 16)}'), onTap: () => Navigator.pop(ctx, f)),
+            ]),
+          ),
+        ]),
+      ),
+      actions: [Btn(label: 'Annuler', kind: BtnKind.secondary, onPressed: () => Navigator.pop(ctx))],
+    ),
+  );
+  if (chosen == null) return;
+  try {
+    final json = await chosen.readAsString();
+    await _export(app);
+    await app.store.importJson(json);
+    await app.load();
+    messenger.showSnackBar(const SnackBar(content: Text('Données importées.')));
+  } catch (_) {
+    messenger.showSnackBar(const SnackBar(content: Text('Import impossible : ce fichier n’est pas un export Senri valide. Vos données n’ont pas changé.')));
+  }
+}
+
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -125,13 +174,15 @@ class SettingsScreen extends StatelessWidget {
               kind: BtnKind.secondary,
               icon: Icons.download_rounded,
               onPressed: () async {
-                final json = await app.store.exportJson();
-                final dir = await getApplicationDocumentsDirectory();
-                final f = File(p.join(dir.path, 'senri-export-${DateTime.now().millisecondsSinceEpoch}.json'));
-                await f.writeAsString(json);
+                final f = await _export(app);
                 if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Exporté : ${f.path}')));
               },
             ),
+          ),
+          _Row(
+            title: 'Importer mes données',
+            subtitle: 'Reprend un export placé dans votre dossier Documents, par exemple après un changement d’ordinateur.',
+            trailing: Btn(label: 'Importer', kind: BtnKind.secondary, icon: Icons.upload_rounded, onPressed: () => _import(context, app)),
           ),
           _Row(
             title: 'Réinitialiser le ${app.language.name.toLowerCase()}',

@@ -105,6 +105,9 @@ class Exercise {
   final String meaning;
   bool get isOrder => order.isNotEmpty;
 
+  /// The complete sentence (empty for word-order exercises).
+  String get sentence => write ?? fill?.replaceAll('＿', answer ?? '') ?? '';
+
   factory Exercise.fromJson(Map<String, dynamic> j) => Exercise(
         fill: j['fill'] as String?,
         write: j['write'] as String?,
@@ -218,6 +221,9 @@ class Lesson {
     );
   }
 
+  /// Review-card id of a fill-in or writing exercise; word-order exercises are not reviewed.
+  String? cardId(Exercise e) => e.sentence.isEmpty ? null : 'ex:$id:${e.sentence}';
+
   /// The whole text; Japanese is written without spaces between words.
   String readingText(String lang) => tokens.map((t) => t.text).join(lang == 'ja' ? '' : ' ');
 }
@@ -264,6 +270,12 @@ class Course {
   /// All teachable items keyed by id (for reviews and the vocabulary list).
   Map<String, Item> get items => {
         for (final l in writtenLessons) ...{for (final i in l.items) i.id: i},
+      };
+
+  /// Grammar exercises that come back in reviews, keyed by card id.
+  Map<String, Exercise> get reviewExercises => {
+        for (final l in writtenLessons)
+          for (final e in l.exercises) ?l.cardId(e): e,
       };
 
   static Course fromJson(Map<String, dynamic> j) {

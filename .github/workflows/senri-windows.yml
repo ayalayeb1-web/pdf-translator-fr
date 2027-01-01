@@ -123,6 +123,12 @@ jobs:
             senri/build/Senri-0.1.0-portable-win64.zip
             senri/build/windows/x64/runner/Release/*.msix
 
+      # continue-on-error above lets the installer and the report be built; nothing untested is published
+      - name: Require the real-window test
+        if: steps.itest.outcome != 'success'
+        shell: pwsh
+        run: throw "Real-window integration test did not pass: release not published"
+
       - name: Publish pre-release
         if: github.event_name == 'workflow_dispatch' || github.ref_name == 'claude/happy-mayer-eb0gcy'
         uses: softprops/action-gh-release@v2

@@ -41,6 +41,8 @@ void main() {
     expect(steps('de-a1-h-bahnhof').every((s) => s.kind == StepKind.reading && s.audio!.startsWith('Achtung an Gleis')), isTrue);
     expect(steps('de-a1-r-amina').first.audio, isNull);
     expect(steps('de-a1-ex-formular').every((s) => s.kind == StepKind.typeIt && s.prompt.isNotEmpty), isTrue);
+    final ids = load('de').reviewExercises;
+    expect(steps('de-a1-sein').where((s) => s.kind == StepKind.fill).every((s) => ids.containsKey(s.cardId)), isTrue);
     expect(lessons['de-a1-r-amina']!.readingText('de'), startsWith('Guten Tag! Ich heiße'));
   });
 
@@ -116,7 +118,10 @@ void main() {
       c = Srs.grade(c, true, t0);
       expect(c.box, 1);
       expect(c.due, t0.add(const Duration(days: 1)));
-      c = Srs.grade(c, true, t0);
+      c = Srs.grade(c, true, t0); // same lesson, not due yet: no jump
+      expect(c.box, 1);
+      expect(c.due, t0.add(const Duration(days: 1)));
+      c = Srs.grade(c, true, c.due);
       expect(c.box, 2);
     });
     test('a mistake resets the card, counts a lapse and brings it back in 10 minutes', () {
@@ -155,6 +160,23 @@ void main() {
       expect((export['vocab'] as List).length, 1);
       await s.resetLanguage('es');
       expect(await s.completed('es'), isEmpty);
+    });
+
+    test('an export can be imported on another computer, a wrong file changes nothing', () async {
+      await s.completeLesson('de', 'de-a1-sein', 4, 5);
+      await s.grade('de', 'vocab:hallo', true);
+      await s.addRecording('de', 'Hallo', '/nowhere/x.wav');
+      final export = await s.exportJson();
+      await s.resetLanguage('de');
+      await s.completeLesson('de', 'other', 1, 1);
+      await s.importJson(export);
+      expect((await s.completed('de')).keys, ['de-a1-sein']);
+      expect((await s.cards('de')).single.itemId, 'vocab:hallo');
+      expect(await s.recordings('de'), isEmpty);
+      for (final bad in ['{}', 'x', '{"app":"Senri","schema":1,"settings":[],"progress":[{"lang":"de"}]}']) {
+        await expectLater(s.importJson(bad), throwsA(anything));
+        expect((await s.completed('de')).keys, ['de-a1-sein']);
+      }
     });
 
     test('database file survives reopening', () async {

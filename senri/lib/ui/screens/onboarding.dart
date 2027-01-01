@@ -273,7 +273,7 @@ class _OnboardingState extends State<Onboarding> {
           children: [
             Text('Quelle langue voulez-vous apprendre ?', style: context.text.displaySmall),
             const SizedBox(height: 8),
-            Text('Vous pourrez apprendre l’autre plus tard ; chaque langue a sa propre progression.', style: context.text.bodyMedium!.copyWith(color: p.inkSoft)),
+            Text('Vous pourrez apprendre les autres plus tard ; chaque langue a sa propre progression.', style: context.text.bodyMedium!.copyWith(color: p.inkSoft)),
             const SizedBox(height: 28),
             for (final l in StudyLanguage.all)
               choice(l.code, '${l.name} · ${l.nativeName}', '${l.regionNote} · repères ${l.examLabel}', glyph: l.glyph, selected: lang == l.code, onTap: () => setState(() => lang = l.code)),

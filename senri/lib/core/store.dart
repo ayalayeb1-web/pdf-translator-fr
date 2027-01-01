@@ -43,6 +43,7 @@ class Store {
   final String path;
 
   static const _schemaVersion = 1;
+  static const _tables = ['settings', 'progress', 'cards', 'vocab', 'activity', 'mistakes', 'recordings'];
 
   /// Opens (and creates if needed) the database. [inMemory] is for tests.
   static Future<Store> open({bool inMemory = false, String? directory}) async {
@@ -236,10 +237,28 @@ class Store {
     }
   }
 
+  /// Replaces everything by an export made with [exportJson]. All or nothing: on any error
+  /// (wrong file, other version, damaged content) it throws and the current data is untouched.
+  Future<void> importJson(String json) async {
+    final data = jsonDecode(json) as Map<String, dynamic>;
+    if (data['app'] != 'Senri' || data['schema'] != _schemaVersion) throw const FormatException('not a Senri export of this version');
+    await db.transaction((tx) async {
+      for (final t in _tables) {
+        final columns = {for (final c in await tx.rawQuery('PRAGMA table_info($t)')) c['name'] as String};
+        await tx.delete(t);
+        for (final row in (data[t] as List).cast<Map<String, dynamic>>()) {
+          // the export has no audio: keep only recordings whose file is on this computer
+          if (t == 'recordings' && !File(row['path'] as String).existsSync()) continue;
+          await tx.insert(t, {for (final e in row.entries) if (columns.contains(e.key)) e.key: e.value});
+        }
+      }
+    });
+  }
+
   /// Full JSON export of the learner's data (for backup or a future sync service).
   Future<String> exportJson() async {
     final out = <String, Object?>{'app': 'Senri', 'schema': _schemaVersion, 'exportedAt': DateTime.now().toIso8601String()};
-    for (final t in ['settings', 'progress', 'cards', 'vocab', 'activity', 'mistakes', 'recordings']) {
+    for (final t in _tables) {
       out[t] = await db.query(t);
     }
     return const JsonEncoder.withIndent('  ').convert(out);

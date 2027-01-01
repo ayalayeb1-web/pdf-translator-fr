@@ -101,11 +101,11 @@ class _LessonPlayerState extends State<LessonPlayer> {
       graded++;
       if (res.correct) firstTryCorrect++;
     }
-    final it = s.item;
-    if (it != null && firstTry) await app.store.grade(app.lang, it.id, res.correct);
+    final card = s.cardId;
+    if (card != null && firstTry) await app.store.grade(app.lang, card, res.correct);
     if (!res.correct) {
       mistakes.add((s.kind == StepKind.listen ? '(audio) ${s.answer}' : s.prompt, given, s.answer));
-      if (it != null) await app.store.logMistake(app.lang, it.id, s.prompt, given, s.answer);
+      if (card != null) await app.store.logMistake(app.lang, card, s.prompt, given, s.answer);
       // active learning: the step comes back at the end of the lesson, once
       if (firstTry) {
         steps.add(s);
@@ -297,37 +297,7 @@ class _LessonPlayerState extends State<LessonPlayer> {
         body = Column(children: [
           Text(s.prompt, textAlign: TextAlign.center, style: context.text.headlineMedium),
           const SizedBox(height: 28),
-          SizedBox(
-            width: 480,
-            child: TextField(
-              controller: typed,
-              focusNode: typedFocus,
-              enabled: correct == null,
-              textAlign: TextAlign.center,
-              style: context.text.headlineSmall!.copyWith(fontFamily: Tokens.ui),
-              decoration: const InputDecoration(hintText: 'Votre réponse'),
-              onSubmitted: (v) => correct == null ? _grade(v) : _next(),
-            ),
-          ),
-          if (app.lang == 'es' || app.lang == 'it' || app.lang == 'de') ...[
-            const SizedBox(height: 12),
-            Wrap(spacing: 6, children: [
-              for (final ch in const {'es': ['á', 'é', 'í', 'ó', 'ú', 'ñ', 'ü', '¿', '¡'], 'it': ['à', 'è', 'é', 'ì', 'ò', 'ù'], 'de': ['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü']}[app.lang]!)
-                ActionChip(
-                  label: Text(ch, style: context.text.titleMedium),
-                  onPressed: correct != null
-                      ? null
-                      : () {
-                          final sel = typed.selection;
-                          final t = typed.text;
-                          final at = sel.isValid ? sel.start : t.length;
-                          typed.text = t.substring(0, at) + ch + t.substring(sel.isValid ? sel.end : t.length);
-                          typed.selection = TextSelection.collapsed(offset: at + 1);
-                          typedFocus.requestFocus();
-                        },
-                ),
-            ]),
-          ],
+          TypedAnswer(controller: typed, focusNode: typedFocus, enabled: correct == null, onSubmitted: (v) => correct == null ? _grade(v) : _next()),
           const SizedBox(height: 24),
           if (correct == null) Btn(label: 'Vérifier', shortcut: 'Entrée', onPressed: () => _grade(typed.text)),
         ]);
@@ -400,7 +370,11 @@ class _LessonPlayerState extends State<LessonPlayer> {
         body = Column(children: [
           Text(s.prompt, textAlign: TextAlign.center, style: context.text.headlineMedium),
           const SizedBox(height: 10),
-          if (s.audio != null) ...[SpeakButtons(s.audio!), const SizedBox(height: 10)],
+          if (s.audio != null) ...[
+            SpeakButtons(s.audio!),
+            const SizedBox(height: 10),
+            if (!app.speech.hasVoice) _NoVoiceHint(),
+          ],
           TextButton.icon(onPressed: () => _showText(context), icon: const Icon(Icons.article_rounded, size: 18), label: Text(s.audio == null ? 'Revoir le texte' : 'Lire le texte entendu')),
           const SizedBox(height: 26),
           _options(context, s),
@@ -788,10 +762,13 @@ class _Learn extends StatelessWidget {
       case LessonType.reading:
         content = Panel(
           child: lesson.listening
-              ? Row(children: [
+              ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  if (!AppScope.of(context).speech.hasVoice) ...[_NoVoiceHint(), const SizedBox(height: 14)],
+                  Row(children: [
                   SpeakButtons(lesson.readingText(AppScope.of(context).lang)),
                   const SizedBox(width: 14),
                   Expanded(child: Text('Écoutez deux fois sans lire, comme à l’examen. Le texte reste disponible pendant les questions.', style: context.text.bodyLarge)),
+                  ]),
                 ])
               : _ReadingText(lesson: lesson, withAudio: true),
         );

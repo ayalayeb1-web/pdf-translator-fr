@@ -12,6 +12,7 @@ void main() {
     final desktop = await Desktop.init();
     final state = await runFlow(t, desktop: desktop);
     expect(state.completed, isNotEmpty);
+    await runReview(t, state);
     if (Platform.isWindows) {
       // classic SAPI voices (and Narrator natural voices exposed through an adapter) are listed and playable
       final sapi = state.speech.sapiVoices;

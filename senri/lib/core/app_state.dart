@@ -70,7 +70,9 @@ class AppState extends ChangeNotifier {
 
   Future<void> refresh() async {
     completed = await store.completed(lang);
-    cards = await store.cards(lang);
+    final words = course.items, sentences = course.reviewExercises;
+    // a card whose content left the course can never be reviewed: don't count it as due
+    cards = (await store.cards(lang)).where((c) => words.containsKey(c.itemId) || sentences.containsKey(c.itemId)).toList();
     activity = await store.activity(lang);
     vocab = await store.vocab(lang);
     dueCount = cards.where((c) => !c.due.isAfter(DateTime.now())).length;
@@ -175,7 +177,8 @@ class AppState extends ChangeNotifier {
   }
 
   int get masteredCount => cards.where((c) => c.mastered).length;
-  List<SrsCard> get weakCards => (cards.where((c) => c.weak).toList()..sort((a, b) => b.lapses.compareTo(a.lapses)));
+  List<SrsCard> get wordCards => cards.where((c) => !c.itemId.startsWith('ex:')).toList();
+  List<SrsCard> get weakCards => (wordCards.where((c) => c.weak).toList()..sort((a, b) => b.lapses.compareTo(a.lapses)));
 
   Item? item(String id) => course.items[id];
 

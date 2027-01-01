@@ -6,13 +6,14 @@ import '../content/models.dart';
 enum StepKind { meaning, listen, typeIt, fill, order, reading }
 
 class PracticeStep {
-  PracticeStep({required this.kind, required this.prompt, required this.answer, this.options = const [], this.item, this.audio, this.hint = '', this.tiles = const []});
+  PracticeStep({required this.kind, required this.prompt, required this.answer, this.options = const [], this.item, this.audio, this.hint = '', this.tiles = const [], String? cardId}) : cardId = cardId ?? item?.id;
   final StepKind kind;
   final String prompt; // text shown to the learner
   final String answer; // the expected answer (for order: tiles joined with spaces)
   final List<String> options;
   final List<String> tiles; // order exercises, shuffled
   final Item? item; // item this step trains (for SRS)
+  final String? cardId; // spaced-repetition card graded by this step
   final String? audio; // text to speak for this step
   final String hint;
 
@@ -92,7 +93,7 @@ class Practice {
           if (e.isOrder) {
             steps.add(PracticeStep(kind: StepKind.order, prompt: e.meaning, answer: e.order.join(' '), tiles: _shuffled(e.order), audio: e.order.join(sep)));
           } else if (e.write != null) {
-            steps.add(PracticeStep(kind: StepKind.typeIt, prompt: e.meaning, answer: e.write!, audio: e.write));
+            steps.add(PracticeStep(kind: StepKind.typeIt, prompt: e.meaning, answer: e.write!, audio: e.write, cardId: lesson.cardId(e)));
           } else if (e.fill != null && e.answer != null) {
             steps.add(PracticeStep(
               kind: StepKind.fill,
@@ -100,7 +101,8 @@ class Practice {
               answer: e.answer!,
               options: _shuffled(e.options),
               hint: e.meaning,
-              audio: e.fill!.replaceAll('＿', e.answer!),
+              audio: e.sentence,
+              cardId: lesson.cardId(e),
             ));
           }
         }

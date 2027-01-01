@@ -11,6 +11,6 @@ Application de bureau **Windows** (Flutter) pour apprendre le **japonais**, l'**
 - Voix : uniquement des voix de la bonne région (Espagne, Italie, Japon), classées pour privilégier les voix naturelles, avec pré-écoute de chaque voix.
 - Design « voyage » : paysages peints selon la langue (Japon, Castille, Toscane) et le niveau, chemin des étapes, billet « Continuer », rail de navigation flottant.
 - Expérience desktop : fenêtre redimensionnable, barre de titre personnalisée, lecteur audio intégré, raccourcis (F1 pour la liste), Ctrl K, menus contextuels, plein écran (F11), notifications Windows, thèmes clair et sombre.
-- Base SQLite locale et persistante, avec export JSON.
+- Base SQLite locale et persistante, avec export et import JSON.
 
 Documentation : [design](docs/DESIGN.md), [architecture](docs/ARCHITECTURE.md), [compilation et installation Windows](docs/WINDOWS-BUILD.md).

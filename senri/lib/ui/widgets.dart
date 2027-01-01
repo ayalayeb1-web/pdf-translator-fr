@@ -418,27 +418,25 @@ class PageFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, c) {
       final pad = c.maxWidth > 1300 ? 56.0 : c.maxWidth > 1000 ? 40.0 : 24.0;
-      return Scrollbar(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(pad, 28, pad, 48),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: maxWidth),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      if (eyebrow != null) ...[Eyebrow(eyebrow!), const SizedBox(height: 8)],
-                      Text(title, style: context.text.displaySmall),
-                      if (subtitle != null) ...[const SizedBox(height: 6), Text(subtitle!, style: context.text.bodyMedium!.copyWith(color: context.pal.inkSoft))],
-                    ]),
-                  ),
-                  ...actions,
-                ]),
-                const SizedBox(height: 28),
-                ...children,
+      return SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(pad, 28, pad, 48),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    if (eyebrow != null) ...[Eyebrow(eyebrow!), const SizedBox(height: 8)],
+                    Text(title, style: context.text.displaySmall),
+                    if (subtitle != null) ...[const SizedBox(height: 6), Text(subtitle!, style: context.text.bodyMedium!.copyWith(color: context.pal.inkSoft))],
+                  ]),
+                ),
+                ...actions,
               ]),
-            ),
+              const SizedBox(height: 28),
+              ...children,
+            ]),
           ),
         ),
       );
@@ -459,4 +457,49 @@ class Reveal extends StatelessWidget {
         builder: (_, v, c) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, (1 - v) * 14), child: c)),
         child: child,
       );
+}
+
+/// Text field for a typed answer, with the special letters of the language being learnt.
+class TypedAnswer extends StatelessWidget {
+  const TypedAnswer({super.key, required this.controller, required this.focusNode, required this.enabled, required this.onSubmitted});
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final bool enabled;
+  final ValueChanged<String> onSubmitted;
+
+  static const _letters = {
+    'es': ['á', 'é', 'í', 'ó', 'ú', 'ñ', 'ü', '¿', '¡'],
+    'it': ['à', 'è', 'é', 'ì', 'ò', 'ù'],
+    'de': ['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü'],
+  };
+
+  void _insert(String ch) {
+    final sel = controller.selection;
+    final t = controller.text;
+    final at = sel.isValid ? sel.start : t.length;
+    controller.text = t.substring(0, at) + ch + t.substring(sel.isValid ? sel.end : t.length);
+    controller.selection = TextSelection.collapsed(offset: at + 1);
+    focusNode.requestFocus();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        SizedBox(
+          width: 480,
+          child: TextField(
+            controller: controller,
+            focusNode: focusNode,
+            enabled: enabled,
+            textAlign: TextAlign.center,
+            style: context.text.headlineSmall!.copyWith(fontFamily: Tokens.ui),
+            decoration: const InputDecoration(hintText: 'Votre réponse'),
+            onSubmitted: onSubmitted,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(spacing: 6, children: [
+          for (final ch in _letters[AppScope.of(context).lang] ?? const <String>[])
+            ActionChip(label: Text(ch, style: context.text.titleMedium), onPressed: enabled ? () => _insert(ch) : null),
+        ]),
+      ]);
 }

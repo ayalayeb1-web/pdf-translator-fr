@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../../content/models.dart';
 import '../../core/app_state.dart';
+import '../../core/practice.dart';
 import '../../core/srs.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -44,7 +45,7 @@ class ReviewScreen extends StatelessWidget {
                   Text(app.dueCount > 0 ? '${app.dueCount} carte${app.dueCount > 1 ? 's' : ''} vous attend${app.dueCount > 1 ? 'ent' : ''}' : 'Tout est à jour', style: context.text.headlineMedium),
                   const SizedBox(height: 6),
                   Text(
-                    app.cards.isEmpty ? 'Terminez une leçon : ses mots entreront automatiquement dans vos révisions.' : '$tomorrow de plus dans les prochaines 24 h · ${app.cards.length} cartes au total · ${app.masteredCount} maîtrisées',
+                    app.cards.isEmpty ? 'Terminez une leçon : ses mots et ses phrases entreront automatiquement dans vos révisions.' : '$tomorrow de plus dans les prochaines 24 h · ${app.cards.length} cartes au total · ${app.masteredCount} maîtrisées',
                     style: context.text.bodyMedium!.copyWith(color: p.inkSoft),
                   ),
                 ]),
@@ -92,11 +93,14 @@ class ReviewScreen extends StatelessWidget {
   }
 }
 
+/// One review question. No options: the learner types the answer.
 class _Card {
-  _Card(this.item, this.options, this.reverse);
-  final Item item;
+  _Card({required this.id, required this.label, required this.prompt, required this.answer, required this.audio, this.options = const [], this.item, this.sub = '', this.audible = false});
+  final String id, label, prompt, answer, audio, sub;
   final List<String> options;
-  final bool reverse; // reverse: show the meaning, pick the term
+  final Item? item;
+  final bool audible; // the audio is the question, not the answer: it may play before answering
+  bool get typed => options.isEmpty;
 }
 
 class ReviewSession extends StatefulWidget {
@@ -109,6 +113,9 @@ class _ReviewSessionState extends State<ReviewSession> {
   List<_Card> queue = [];
   int i = 0, right = 0, done = 0;
   String? picked;
+  AnswerCheck? result;
+  final typed = TextEditingController();
+  final typedFocus = FocusNode(debugLabel: 'review-typed');
   bool loading = true;
   final focus = FocusNode();
   final watch = Stopwatch()..start();
@@ -126,22 +133,46 @@ class _ReviewSessionState extends State<ReviewSession> {
   void dispose() {
     t?.cancel();
     focus.dispose();
+    typedFocus.dispose();
+    typed.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
+  void _load() {
     final rnd = Random();
-    final due = await app.store.dueCards(app.lang, DateTime.now(), limit: 30);
+    final now = DateTime.now();
+    final due = app.cards.where((c) => !c.due.isAfter(now)).toList()
+      ..sort((a, b) => a.lapses != b.lapses ? b.lapses.compareTo(a.lapses) : a.due.compareTo(b.due));
     final items = app.course.items;
-    final all = items.values.toList();
+    final sentences = app.course.reviewExercises;
+    // wrong options come from words already met, or from the current level at the very beginning
+    final met = [for (final c in app.wordCards) ?items[c.itemId]];
+    final pool = met.length >= 8 ? met : app.level.lessons.expand((l) => l.items).toList();
     final cards = <_Card>[];
-    for (final (n, c) in due.indexed) {
-      final it = items[c.itemId];
-      if (it == null) continue;
-      final reverse = n.isOdd && it.meaning.isNotEmpty;
-      final correct = reverse ? it.term : it.meaning;
-      final pool = (all.map((x) => reverse ? x.term : x.meaning).where((x) => x != correct && x.isNotEmpty).toSet().toList()..shuffle(rnd)).take(3);
-      cards.add(_Card(it, ([correct, ...pool]..shuffle(rnd)), reverse));
+    for (final (n, c) in due.take(30).indexed) {
+      final ex = sentences[c.itemId];
+      if (ex != null) {
+        cards.add(ex.write != null
+            ? _Card(id: c.itemId, label: 'Écrivez-le', prompt: ex.meaning, answer: ex.sentence, audio: ex.sentence)
+            : _Card(id: c.itemId, label: 'Complétez la phrase', prompt: ex.fill!.replaceAll('＿', '____'), sub: ex.meaning, answer: ex.answer!, options: [...ex.options]..shuffle(rnd), audio: ex.sentence));
+        continue;
+      }
+      final it = items[c.itemId]!;
+      // known words must be produced, not just recognised (Japanese answers need an IME: choice only)
+      final write = c.box >= 2 && app.lang != 'ja' && it.meaning.isNotEmpty;
+      final reverse = write || n.isOdd && it.meaning.isNotEmpty;
+      final answer = reverse ? it.term : it.meaning;
+      final others = (pool.map((x) => reverse ? x.term : x.meaning).where((x) => x != answer && x.isNotEmpty).toSet().toList()..shuffle(rnd)).take(3);
+      cards.add(_Card(
+        id: c.itemId,
+        label: reverse ? 'Comment dit-on ?' : 'Que signifie ?',
+        prompt: reverse ? it.meaning : it.term,
+        answer: answer,
+        audio: it.term,
+        options: write ? const [] : ([answer, ...others]..shuffle(rnd)),
+        item: it,
+        audible: !reverse,
+      ));
     }
     setState(() {
       queue = cards;
@@ -151,23 +182,31 @@ class _ReviewSessionState extends State<ReviewSession> {
   }
 
   void _show() {
-    focus.requestFocus();
-    if (i < queue.length && !queue[i].reverse) app.speech.speak(queue[i].item.term);
+    typed.clear();
+    final c = i < queue.length ? queue[i] : null;
+    if (c != null && c.typed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => typedFocus.requestFocus());
+    } else {
+      focus.requestFocus();
+    }
+    if (c != null && c.audible) app.speech.speak(c.audio);
   }
 
   Future<void> _pick(String o) async {
     if (picked != null) return;
     final c = queue[i];
-    final ok = o == (c.reverse ? c.item.term : c.item.meaning);
+    final res = c.typed ? AnswerCheck.check(o, c.answer, lang: app.lang) : AnswerCheck(o == c.answer);
     setState(() {
       picked = o;
+      result = res;
       done++;
-      if (ok) right++;
+      if (res.correct) right++;
     });
-    await app.store.grade(app.lang, c.item.id, ok);
-    if (!ok) await app.store.logMistake(app.lang, c.item.id, c.reverse ? c.item.meaning : c.item.term, o, c.reverse ? c.item.term : c.item.meaning);
-    if (c.reverse) app.speech.speak(c.item.term);
-    if (ok && app.autoAdvance) t = Timer(const Duration(milliseconds: 800), _next);
+    focus.requestFocus();
+    await app.store.grade(app.lang, c.id, res.correct);
+    if (!res.correct) await app.store.logMistake(app.lang, c.id, c.prompt, o, c.answer);
+    if (!c.audible) app.speech.speak(c.audio);
+    if (res.correct && app.autoAdvance) t = Timer(Duration(milliseconds: res.note == null ? 800 : 1800), _next);
   }
 
   void _next() {
@@ -191,12 +230,13 @@ class _ReviewSessionState extends State<ReviewSession> {
       return KeyEventResult.handled;
     }
     if (i >= queue.length) return KeyEventResult.ignored;
-    if (e.logicalKey == LogicalKeyboardKey.enter) {
-      _next();
+    if (e.logicalKey == LogicalKeyboardKey.enter || e.logicalKey == LogicalKeyboardKey.numpadEnter) {
+      queue[i].typed && picked == null ? _pick(typed.text) : _next();
       return KeyEventResult.handled;
     }
+    if (typedFocus.hasFocus) return KeyEventResult.ignored;
     if (e.logicalKey == LogicalKeyboardKey.space) {
-      app.speech.speak(queue[i].item.term);
+      if (queue[i].audible || picked != null) app.speech.speak(queue[i].audio);
       return KeyEventResult.handled;
     }
     final d = [LogicalKeyboardKey.digit1, LogicalKeyboardKey.digit2, LogicalKeyboardKey.digit3, LogicalKeyboardKey.digit4].indexOf(e.logicalKey);
@@ -258,7 +298,8 @@ class _ReviewSessionState extends State<ReviewSession> {
 
   Widget _cardView(BuildContext context, _Card c) {
     final p = context.pal;
-    final answer = c.reverse ? c.item.term : c.item.meaning;
+    final answer = c.answer;
+    final ok = result?.correct ?? false;
     return SingleChildScrollView(
       key: ValueKey('card-$i'),
       padding: const EdgeInsets.fromLTRB(40, 56, 40, 40),
@@ -266,19 +307,26 @@ class _ReviewSessionState extends State<ReviewSession> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 820),
           child: Column(children: [
-            Eyebrow(c.reverse ? 'Comment dit-on ?' : 'Que signifie ?'),
+            Eyebrow(c.label),
             const SizedBox(height: 22),
             WordTarget(
-              text: c.item.term,
+              text: c.audio,
               item: c.item,
               source: 'Révisions',
-              child: Text(c.reverse ? c.item.meaning : c.item.term, textAlign: TextAlign.center, style: c.reverse ? context.text.displaySmall : context.text.displayLarge),
+              child: Text(c.prompt, textAlign: TextAlign.center, style: c.audible ? context.text.displayLarge : context.text.displaySmall),
             ),
-            if (picked != null && c.item.hint.isNotEmpty) ...[const SizedBox(height: 8), Text(c.item.hint, style: context.text.bodyLarge!.copyWith(color: p.inkSoft))],
-            const SizedBox(height: 14),
-            SpeakButtons(c.item.term),
+            if (c.sub.isNotEmpty) ...[const SizedBox(height: 8), Text('« ${c.sub} »', textAlign: TextAlign.center, style: context.text.bodyLarge!.copyWith(color: p.inkSoft))],
+            if (picked != null && (c.item?.hint ?? '').isNotEmpty) ...[const SizedBox(height: 8), Text(c.item!.hint, style: context.text.bodyLarge!.copyWith(color: p.inkSoft))],
+            if (c.audible || picked != null) ...[const SizedBox(height: 14), SpeakButtons(c.audio)],
             const SizedBox(height: 36),
-            LayoutBuilder(builder: (context, cons) {
+            if (c.typed) ...[
+              TypedAnswer(controller: typed, focusNode: typedFocus, enabled: picked == null, onSubmitted: _pick),
+              const SizedBox(height: 20),
+              if (picked == null)
+                Btn(label: 'Vérifier', shortcut: 'Entrée', onPressed: () => _pick(typed.text))
+              else
+                Text(ok ? (result!.note ?? 'Exact') : 'Réponse attendue : $answer', textAlign: TextAlign.center, style: context.text.titleLarge!.copyWith(color: ok ? p.success : p.danger)),
+            ] else LayoutBuilder(builder: (context, cons) {
               final w = (cons.maxWidth - 14) / 2;
               return Wrap(spacing: 14, runSpacing: 14, children: [
                 for (final (k, o) in c.options.indexed)
@@ -293,14 +341,14 @@ class _ReviewSessionState extends State<ReviewSession> {
                       child: Row(children: [
                         KeyCap('${k + 1}'),
                         const SizedBox(width: 14),
-                        Expanded(child: Text(o, style: c.reverse ? context.text.headlineSmall : context.text.titleMedium)),
+                        Expanded(child: Text(o, style: c.audible ? context.text.titleMedium : context.text.headlineSmall)),
                       ]),
                     ),
                   ),
               ]);
             }),
             const SizedBox(height: 28),
-            if (picked != null && (picked != answer || !app.autoAdvance)) Btn(label: 'Continuer', shortcut: 'Entrée', onPressed: _next),
+            if (picked != null && (!ok || !app.autoAdvance)) Btn(label: 'Continuer', shortcut: 'Entrée', onPressed: _next),
           ]),
         ),
       ),

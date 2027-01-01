@@ -1,6 +1,8 @@
 // Spaced repetition: a Leitner scheduler that reacts to mistakes.
 //
 //  * A correct answer moves the card up one box; the next review is further away.
+//  * A correct answer before the card is due changes nothing: meeting a word three times in
+//    one lesson is still one day of learning.
 //  * A wrong answer sends it back to box 0 and brings it back within 10 minutes,
 //    and counts a lapse. Cards with several lapses are reviewed first ("points faibles").
 class SrsCard {
@@ -32,6 +34,9 @@ class Srs {
   static const relearn = Duration(minutes: 10);
 
   static SrsCard grade(SrsCard c, bool correct, DateTime now) {
+    if (correct && now.isBefore(c.due)) {
+      return SrsCard(itemId: c.itemId, box: c.box, due: c.due, reps: c.reps + 1, lapses: c.lapses, last: now);
+    }
     if (correct) {
       final box = (c.box + 1).clamp(0, intervals.length - 1);
       return SrsCard(itemId: c.itemId, box: box, due: now.add(intervals[box]), reps: c.reps + 1, lapses: c.lapses, last: now);

@@ -8,7 +8,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:senri/app.dart';
+import 'package:senri/content/models.dart';
 import 'package:senri/core/app_state.dart';
+import 'package:senri/core/srs.dart';
 import 'package:senri/main.dart';
 import 'package:senri/platform/desktop.dart';
 
@@ -188,4 +190,51 @@ Future<AppState> runFlow(WidgetTester t, {required Desktop desktop}) async {
   await t.sendKeyEvent(LogicalKeyboardKey.escape);
   await settle(t);
   return state;
+}
+
+/// Review session in German: a known word is typed, a grammar sentence is completed, a new word is recognised.
+Future<void> runReview(WidgetTester t, AppState state) async {
+  final started = DateTime.now();
+  late SrsCard word, sentence, fresh;
+  late Exercise ex;
+  await t.runAsync(() async {
+    await state.store.resetLanguage('de');
+    await state.switchLanguage('de');
+    await state.set('auto', '0');
+    final ids = state.course.items.keys.toList();
+    final e = state.course.reviewExercises.entries.firstWhere((e) => e.value.fill != null);
+    ex = e.value;
+    word = SrsCard(itemId: ids[0], box: 2, due: started.subtract(const Duration(days: 3)));
+    sentence = SrsCard(itemId: e.key, box: 1, due: started.subtract(const Duration(days: 2)));
+    fresh = SrsCard(itemId: ids[1], box: 1, due: started.subtract(const Duration(days: 1)));
+    for (final c in [word, sentence, fresh]) {
+      await state.store.saveCard('de', c);
+    }
+    await state.refresh();
+  });
+  expect(state.dueCount, 3);
+  state.startReview();
+  await settle(t);
+
+  Future<void> next(String shotName) async {
+    await waitFor(t, () => find.text('Continuer').evaluate().isNotEmpty);
+    await settle(t);
+    await shot(t, shotName);
+    await tapText(t, 'Continuer');
+  }
+
+  await shot(t, 'review-typed');
+  await t.enterText(find.byType(TextField), state.item(word.itemId)!.term);
+  await tapText(t, 'Vérifier');
+  await next('review-typed-ok');
+  expect(find.text('COMPLÉTEZ LA PHRASE'), findsOneWidget);
+  await tapText(t, ex.answer!);
+  await next('review-sentence');
+  await tapText(t, state.item(fresh.itemId)!.meaning);
+  await next('review-choice');
+  expect(find.text('3/3'), findsOneWidget);
+  await tapText(t, 'Terminer');
+  await waitFor(t, () => state.dueCount == 0);
+  final after = {for (final c in state.cards) c.itemId: c.box};
+  expect(after, {word.itemId: 3, sentence.itemId: 2, fresh.itemId: 2});
 }

@@ -70,7 +70,7 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
           SegmentedButton<_Filter>(
             segments: [
               ButtonSegment(value: _Filter.saved, label: Text('Enregistrés (${app.vocab.length})'), icon: const Icon(Icons.bookmark_rounded, size: 16)),
-              ButtonSegment(value: _Filter.learned, label: Text('Étudiés (${app.cards.length})'), icon: const Icon(Icons.school_rounded, size: 16)),
+              ButtonSegment(value: _Filter.learned, label: Text('Étudiés (${app.wordCards.length})'), icon: const Icon(Icons.school_rounded, size: 16)),
               ButtonSegment(value: _Filter.weak, label: Text('Fragiles (${app.weakCards.length})'), icon: const Icon(Icons.warning_amber_rounded, size: 16)),
             ],
             selected: {filter},
