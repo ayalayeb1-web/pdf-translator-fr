@@ -13,7 +13,7 @@ const R=__dirname;const T=require('os').tmpdir()+'/deutsch-test';fs.mkdirSync(T+
   ordre:j('Heute ich lerne Deutsch','Heute lerne ich Deutsch'),faux:j('Ich habe ein Termin','Ich brauche einen Termin'),schon:j('schon','schön'),m:manque('Ich brauche einen Termin','Ich brauche ein Termin').filter(x=>!x[1]).map(x=>x[0]),
   ph:phraseDe({question:'Ich ___ jeden Tag Deutsch. (lernen)'},'lerne')}});
  assert.deepEqual(g,{exact:[true,true],parfait:[true,false],tre:[true,true],sans:[false,true],ordre:[false,true],faux:[false,false],schon:[false,true],m:['einen'],ph:'Ich lerne jeden Tag Deutsch.'});
- assert.deepEqual(await p.evaluate(()=>[LECONS.length,LECONS.flatMap(l=>l.exercices).length,DIALOGUES.length,ERREURS]),[20,177,6,[]]);
+ assert.deepEqual(await p.evaluate(()=>[LECONS.length,LECONS.flatMap(l=>l.exercices).length,DIALOGUES.length,ERREURS]),[36,283,6,[]]);
  // chaque bonne réponse est acceptée, chaque mauvais choix refusé
  assert.deepEqual(await p.evaluate(()=>LECONS.flatMap(l=>l.exercices).filter(e=>!solution(e).every(r=>juge(r,solution(e)).ok)||e.type==='qcm'&&e.autres.some(a=>juge(a,[e.reponse]).ok&&a.toLowerCase()!==e.reponse.toLowerCase())).map(e=>e.id)),[]);
  // une sauvegarde de l'étape 1 (sans leçons) s'ouvre toujours
@@ -51,8 +51,8 @@ const R=__dirname;const T=require('os').tmpdir()+'/deutsch-test';fs.mkdirSync(T+
  assert.deepEqual(await q.evaluate(()=>[D.duels.length,D.profils.elle.lecons['a1-v2'].juste,D.actif]),[1,5,'lui']);
  // leçon ajoutée : mauvaise puis bonne
  const l={id:'x',niveau:'A2',titre:'Essai',but:'b',texte:[{p:'x'}],exercices:[{id:'x-1',type:'trou',question:'Ich bin.',reponses:['a']}]};
- fs.writeFileSync('l.json',JSON.stringify([l]));await q.setInputFiles('#fichier','l.json');await q.waitForTimeout(200);assert.equal(await q.evaluate(()=>LECONS.length),20);
- l.exercices[0].question='Ich ___ da.';fs.writeFileSync('l.json',JSON.stringify([l]));await q.setInputFiles('#fichier','l.json');await q.waitForFunction(()=>LECONS.length===21);
+ fs.writeFileSync('l.json',JSON.stringify([l]));await q.setInputFiles('#fichier','l.json');await q.waitForTimeout(200);assert.equal(await q.evaluate(()=>LECONS.length),36);
+ l.exercices[0].question='Ich ___ da.';fs.writeFileSync('l.json',JSON.stringify([l]));await q.setInputFiles('#fichier','l.json');await q.waitForFunction(()=>LECONS.length===37);
  // reconnaissance vocale simulée
  await q.evaluate(()=>{D.reglages.micro=true;lancer([{t:'oral',m:MOTS[0]}]);affiche()});if(await q.$('[data-micro]')){await q.evaluate(()=>{S.ent='hallo ich bin';affiche()});await q.screenshot({path:'shots/29-micro.png'})}else console.log('pas de reconnaissance vocale ici');
  assert.deepEqual(errs.filter(e=>!/ERR_|Failed to load/.test(e)),[]);console.log('OK');await b.close();process.exit(0)
