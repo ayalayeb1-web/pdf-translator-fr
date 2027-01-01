@@ -7,6 +7,7 @@ Run: python3 tools/german_course.py
 import json
 import os
 
+from german_words import add_words, check_words
 from italian_course import UNIT_COLORS, check, grammar, reading, vocab
 
 
@@ -742,6 +743,9 @@ LEVEL_INFO = [
 ]
 
 
+add_words(A1)
+
+
 def build():
     written = {"A1": A1, "A2": A2, "B1": B1, "B2": B2}
     levels = []
@@ -759,8 +763,9 @@ def build():
 if __name__ == "__main__":
     course = build()
     n = check(course)
+    words = check_words(course)
     out = os.path.join(os.path.dirname(__file__), "..", "assets", "content", "de.json")
     with open(out, "w", encoding="utf-8") as f:
         json.dump(course, f, ensure_ascii=False)
     written = sum(1 for lv in course["levels"] for u in lv["units"] for l in u["lessons"] if not l.get("ai"))
-    print(f"de.json: {n} lessons, {written} written")
+    print(f"de.json: {n} lessons, {written} written, {words} A1 words")

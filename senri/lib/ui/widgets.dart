@@ -503,3 +503,25 @@ class TypedAnswer extends StatelessWidget {
         ]),
       ]);
 }
+
+/// Example sentence of a word, with its translation; click it to hear the sentence.
+class WordExample extends StatelessWidget {
+  const WordExample(this.item, {super.key, this.centered = false});
+  final Item item;
+  final bool centered;
+  @override
+  Widget build(BuildContext context) {
+    final align = centered ? TextAlign.center : TextAlign.start;
+    return Tooltip(
+      message: 'Écouter la phrase',
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: () => AppScope.read(context).speech.speak(item.example),
+        child: Column(crossAxisAlignment: centered ? CrossAxisAlignment.center : CrossAxisAlignment.start, children: [
+          Text(item.example, textAlign: align, style: context.text.bodyLarge),
+          Text(item.exampleMeaning, textAlign: align, style: context.text.bodySmall),
+        ]),
+      ),
+    );
+  }
+}

@@ -264,6 +264,7 @@ class _LessonPlayerState extends State<LessonPlayer> {
           if (correct != null && s.hint.isNotEmpty) ...[const SizedBox(height: 8), Text(s.hint, style: context.text.bodyLarge!.copyWith(color: p.inkSoft))],
           const SizedBox(height: 14),
           SpeakButtons(s.audio ?? s.prompt),
+          if (correct != null && s.item!.example.isNotEmpty) ...[const SizedBox(height: 12), WordExample(s.item!, centered: true)],
           const SizedBox(height: 34),
           _options(context, s),
         ]);
@@ -841,6 +842,7 @@ class _ItemCard extends StatelessWidget {
           Text(item.meaning, style: context.text.titleSmall!.copyWith(color: p.inkSoft)),
           const SizedBox(height: 12),
           SpeakButtons(item.term, compact: true),
+          if (item.example.isNotEmpty) ...[const SizedBox(height: 12), WordExample(item)],
         ]),
       ),
     );

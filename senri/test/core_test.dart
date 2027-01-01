@@ -43,6 +43,8 @@ void main() {
     expect(steps('de-a1-ex-formular').every((s) => s.kind == StepKind.typeIt && s.prompt.isNotEmpty), isTrue);
     final ids = load('de').reviewExercises;
     expect(steps('de-a1-sein').where((s) => s.kind == StepKind.fill).every((s) => ids.containsKey(s.cardId)), isTrue);
+    final arm = lessons['de-a1-w-koerper2']!.items.first;
+    expect((arm.term, arm.hint, arm.example), ('der Arm', 'Pl. die Arme', 'Mein Arm tut weh.'));
     expect(lessons['de-a1-r-amina']!.readingText('de'), startsWith('Guten Tag! Ich heiße'));
   });
 

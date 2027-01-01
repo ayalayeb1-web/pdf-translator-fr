@@ -66,14 +66,15 @@ class StudyLanguage {
 }
 
 class Item {
-  Item({required this.id, required this.term, this.reading = '', this.romaji = '', required this.meaning});
+  Item({required this.id, required this.term, this.reading = '', this.romaji = '', required this.meaning, this.example = '', this.exampleMeaning = ''});
   final String id;
   final String term;
-  final String reading; // kana reading (kanji items)
+  final String reading; // kana reading (kanji items) or plural form (German nouns)
   final String romaji;
   final String meaning;
+  final String example, exampleMeaning; // a short sentence using the word (may be empty)
 
-  /// The pronunciation hint shown under the term, if it differs from the term itself.
+  /// The pronunciation or plural hint shown under the term, if it differs from the term itself.
   String get hint {
     final parts = <String>[];
     if (reading.isNotEmpty && reading != term) parts.add(reading);
@@ -87,6 +88,8 @@ class Item {
         reading: (j['kana'] ?? '') as String,
         romaji: (j['romaji'] ?? '') as String,
         meaning: (j['en'] ?? '') as String,
+        example: (j['ex'] ?? '') as String,
+        exampleMeaning: (j['exEn'] ?? '') as String,
       );
 }
 

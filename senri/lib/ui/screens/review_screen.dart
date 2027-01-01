@@ -318,6 +318,7 @@ class _ReviewSessionState extends State<ReviewSession> {
             if (c.sub.isNotEmpty) ...[const SizedBox(height: 8), Text('« ${c.sub} »', textAlign: TextAlign.center, style: context.text.bodyLarge!.copyWith(color: p.inkSoft))],
             if (picked != null && (c.item?.hint ?? '').isNotEmpty) ...[const SizedBox(height: 8), Text(c.item!.hint, style: context.text.bodyLarge!.copyWith(color: p.inkSoft))],
             if (c.audible || picked != null) ...[const SizedBox(height: 14), SpeakButtons(c.audio)],
+            if (picked != null && (c.item?.example ?? '').isNotEmpty) ...[const SizedBox(height: 12), WordExample(c.item!, centered: true)],
             const SizedBox(height: 36),
             if (c.typed) ...[
               TypedAnswer(controller: typed, focusNode: typedFocus, enabled: picked == null, onSubmitted: _pick),

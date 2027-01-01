@@ -52,7 +52,7 @@ class _SpeakingLabState extends State<SpeakingLab> {
       }
       if (l.type == LessonType.vocab) {
         for (final it in l.items.take(3)) {
-          out.add(_Phrase(it.term, it.hint, it.meaning, l.title));
+          out.add(it.example.isEmpty ? _Phrase(it.term, it.hint, it.meaning, l.title) : _Phrase(it.example, '', it.exampleMeaning, l.title));
         }
       }
     }
