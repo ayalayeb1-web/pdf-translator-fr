@@ -36,14 +36,14 @@ Future<void> tapText(WidgetTester t, String text) async {
   await settle(t);
 }
 
-final _shotKey = GlobalKey();
+final shotKey = GlobalKey();
 
 /// Saves a PNG of the app when SENRI_SHOTS points to a folder (used to review the real UI).
 Future<void> shot(WidgetTester t, String name) async {
   final dir = Platform.environment['SENRI_SHOTS'];
   if (dir == null) return;
   await t.runAsync(() async {
-    final b = _shotKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final b = shotKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final img = await b.toImage(pixelRatio: 1);
     final data = await img.toByteData(format: ui.ImageByteFormat.png);
     await File('$dir/$name.png').writeAsBytes(data!.buffer.asUint8List());
@@ -53,7 +53,7 @@ Future<void> shot(WidgetTester t, String name) async {
 Future<AppState> runFlow(WidgetTester t, {required Desktop desktop}) async {
   late AppState state;
   await t.pumpWidget(RepaintBoundary(
-    key: _shotKey,
+    key: shotKey,
     child: SenriApp(
       minSplash: Duration.zero,
       boot: () async => state = await bootstrap(desktop, inMemory: true),

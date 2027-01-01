@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../content/models.dart';
 import '../core/app_state.dart';
+import '../core/heard.dart';
 import 'theme.dart';
 
 /// The Senri emblem (assets/brand/senri-logo.svg rendered to PNG): a road winding as an "S"
@@ -523,5 +524,70 @@ class WordExample extends StatelessWidget {
         ]),
       ),
     );
+  }
+}
+
+class RecordButton extends StatelessWidget {
+  const RecordButton({super.key, required this.recording, required this.level, required this.onTap});
+  final bool recording;
+  final double level;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    return Tooltip(
+      message: recording ? 'Arrêter' : 'Enregistrer',
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: onTap,
+          child: SizedBox.square(
+            dimension: 96,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 90),
+                  width: 70 + (recording ? 26 * level : 0),
+                  height: 70 + (recording ? 26 * level : 0),
+                  decoration: BoxDecoration(
+                    color: p.danger.withValues(alpha: recording ? 0.18 : 0),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                AnimatedContainer(
+                  duration: Tokens.fast,
+                  width: 70,
+                  height: 70,
+                  decoration: BoxDecoration(color: recording ? p.danger : p.accent, shape: BoxShape.circle),
+                  child: Icon(recording ? Icons.stop_rounded : Icons.mic_rounded, size: 34, color: Colors.white),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The expected sentence, with the words the recogniser understood in green and the others in red.
+class HeardWords extends StatelessWidget {
+  const HeardWords({super.key, required this.expected, required this.heard});
+  final String expected, heard;
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    final words = Heard.words(expected, heard, AppScope.of(context).lang);
+    final missed = [for (final (w, ok) in words) if (!ok) w];
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(heard.isEmpty ? 'Je n’ai rien compris. Parlez plus près du micro.' : 'J’ai entendu : « $heard »', style: context.text.bodyMedium!.copyWith(color: p.inkSoft)),
+      const SizedBox(height: 6),
+      Text.rich(TextSpan(children: [
+        for (final (w, ok) in words) TextSpan(text: '$w ', style: TextStyle(color: ok ? p.success : p.danger, decoration: ok ? null : TextDecoration.underline)),
+      ]), style: context.text.titleLarge),
+      const SizedBox(height: 6),
+      Text(missed.isEmpty ? 'Tous les mots ont été compris.' : 'À redire : ${missed.join(' · ')}', style: context.text.bodyMedium),
+    ]);
   }
 }

@@ -1,13 +1,14 @@
 // Speaking Lab: listen to the model, record yourself, compare A/B, judge it yourself.
 //
-// No automatic pronunciation score is shown: measuring pronunciation needs a speech
-// assessment service (e.g. Azure Pronunciation Assessment) called from a server.
-// Until such a server exists, the app records and compares, and the learner decides.
+// With the voice pack, the app also shows which words its speech recognition understood.
+// That is not a pronunciation score (measuring pronunciation needs a dedicated service),
+// so none is shown: the learner compares and decides.
 import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../audio/neural.dart';
 import '../../audio/recorder.dart';
 import '../../content/models.dart';
 import '../../core/app_state.dart';
@@ -31,6 +32,8 @@ class _SpeakingLabState extends State<SpeakingLab> {
   int selected = 0;
   bool accent = false; // accent coach mode
   int point = 0, example = 0;
+  bool listening = false; // the recogniser is working
+  (String, String)? heard; // (phrase, what was understood)
   bool recording = false, playing = false;
   Duration elapsed = Duration.zero;
   Timer? ticker;
@@ -106,6 +109,22 @@ class _SpeakingLabState extends State<SpeakingLab> {
         await app.store.addRecording(app.lang, ph.text, path);
         await app.store.addActivity(app.lang, seconds: elapsed.inSeconds + 10);
         await _loadHistory();
+        final ears = Neural.hears(app.lang) ? app.speech.neural : null;
+        if (ears != null && mounted) {
+          setState(() => listening = true);
+          String? text;
+          try {
+            text = await ears.transcribe(path);
+          } catch (_) {
+            error = 'La reconnaissance vocale n’a pas pu lire cet enregistrement.';
+          }
+          if (mounted) {
+            setState(() {
+              listening = false;
+              heard = text == null ? null : (ph.text, text);
+            });
+          }
+        }
       }
       return;
     }
@@ -120,6 +139,7 @@ class _SpeakingLabState extends State<SpeakingLab> {
     }
     setState(() {
       error = null;
+      heard = null;
       recording = true;
       elapsed = Duration.zero;
     });
@@ -349,7 +369,7 @@ class _SpeakingLabState extends State<SpeakingLab> {
                     const SizedBox(height: 18),
                     Row(
                       children: [
-                        _RecordButton(recording: recording, level: level, onTap: () => _toggleRecord(ph)),
+                        RecordButton(recording: recording, level: level, onTap: () => _toggleRecord(ph)),
                         const SizedBox(width: 22),
                         Expanded(
                           child: Column(
@@ -372,6 +392,8 @@ class _SpeakingLabState extends State<SpeakingLab> {
                       ],
                     ),
                     if (error != null) ...[const SizedBox(height: 14), Text(error!, style: context.text.bodySmall!.copyWith(color: p.danger))],
+                    if (listening) ...[const SizedBox(height: 14), Text('J’écoute votre phrase…', style: context.text.bodyMedium)],
+                    if (heard != null && heard!.$1 == ph.text && !recording) ...[const SizedBox(height: 18), HeardWords(expected: ph.text, heard: heard!.$2)],
                     if (last != null && !recording) ...[
                       const SizedBox(height: 22),
                       Divider(color: p.line),
@@ -471,49 +493,5 @@ class _SpeakingLabState extends State<SpeakingLab> {
     if (diff.inHours < 1) return 'il y a ${diff.inMinutes} min';
     if (diff.inDays < 1) return 'il y a ${diff.inHours} h';
     return 'le ${dayKey(d)}';
-  }
-}
-
-class _RecordButton extends StatelessWidget {
-  const _RecordButton({required this.recording, required this.level, required this.onTap});
-  final bool recording;
-  final double level;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) {
-    final p = context.pal;
-    return Tooltip(
-      message: recording ? 'Arrêter' : 'Enregistrer',
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: GestureDetector(
-          onTap: onTap,
-          child: SizedBox.square(
-            dimension: 96,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 90),
-                  width: 70 + (recording ? 26 * level : 0),
-                  height: 70 + (recording ? 26 * level : 0),
-                  decoration: BoxDecoration(
-                    color: p.danger.withValues(alpha: recording ? 0.18 : 0),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                AnimatedContainer(
-                  duration: Tokens.fast,
-                  width: 70,
-                  height: 70,
-                  decoration: BoxDecoration(color: recording ? p.danger : p.accent, shape: BoxShape.circle),
-                  child: Icon(recording ? Icons.stop_rounded : Icons.mic_rounded, size: 34, color: Colors.white),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

@@ -6,16 +6,16 @@
 // Slow mode is pedagogical: the sentence is cut into word groups with real pauses, instead of
 // only lowering the rate (which makes voices sound robotic).
 //
-// Honest limits: the quality depends on the voices installed on the computer. Studio-quality
-// neural audio would need a server that calls a cloud TTS (see docs/ARCHITECTURE.md);
-// no API key is ever shipped inside the app.
+// With the voice pack installed (see neural.dart), Senri's own natural voices come first.
 import 'dart:async';
+import 'dart:io' show File, Platform;
 
-import 'dart:io' show Platform;
-
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_tts/flutter_tts.dart';
+
+import 'neural.dart';
 
 class VoiceInfo {
   VoiceInfo(this.name, this.locale, {this.engine = 'winrt', this.id = ''});
@@ -26,10 +26,11 @@ class VoiceInfo {
   final String engine;
   final String id; // SAPI token id
   bool get sapi => engine == 'sapi';
+  bool get neural => engine == 'neural'; // Senri's own offline voices ([id] is the speaker number)
   String get shortName => name.replaceAll(RegExp(r'^Microsoft\s+'), '').replaceAll(RegExp(r'\s*-\s*.*$'), '').replaceAll(RegExp(r'\s*\(.*\)'), '');
 
   /// Natural / neural voices sound far more human than the older desktop ones.
-  bool get natural => RegExp(r'natural|neural|online|premium|enhanced', caseSensitive: false).hasMatch(name);
+  bool get natural => neural || RegExp(r'natural|neural|online|premium|enhanced', caseSensitive: false).hasMatch(name);
 
   String get region {
     final l = locale.replaceAll('_', '-').toLowerCase();
@@ -59,8 +60,10 @@ class Speech {
   FlutterTts? _tts;
   bool available = false;
   String? error;
+  Neural? neural; // natural voices and speech recognition, when the voice pack is installed
+  AudioPlayer? _player; // plays the neural voices
   final nowPlaying = ValueNotifier(const NowPlaying());
-  List<VoiceInfo> _voices = [];
+  final List<VoiceInfo> _voices = [];
   String _locale = 'ja-JP';
   String? _voiceName;
   double normalRate = 0.5; // flutter_tts scale: 0.5 ≈ the voice's natural pace on Windows
@@ -81,6 +84,19 @@ class Speech {
       return;
     }
     try {
+      neural = await Neural.start();
+      if (neural != null) {
+        for (final v in Neural.voices.entries) {
+          for (final locale in const ['ja-JP', 'es-ES', 'it-IT', 'de-DE']) {
+            _voices.add(VoiceInfo(v.key, locale, engine: 'neural', id: '${v.value}'));
+          }
+        }
+        available = true;
+      }
+    } catch (e) {
+      error = '$e';
+    }
+    try {
       final tts = FlutterTts();
       tts.setCompletionHandler(_chunkDone);
       tts.setCancelHandler(_chunkDone);
@@ -91,10 +107,10 @@ class Speech {
       // Never let the platform block: completion arrives through the handlers, with a timeout.
       await tts.awaitSpeakCompletion(false);
       final raw = await Future<dynamic>.value(tts.getVoices).timeout(const Duration(seconds: 5), onTimeout: () => const []);
-      _voices = [
+      _voices.addAll([
         for (final v in (raw as List? ?? const []))
           if (v is Map) VoiceInfo('${v['name'] ?? ''}', '${v['locale'] ?? v['language'] ?? ''}'),
-      ];
+      ]);
       _tts = tts;
       available = true;
       if (Platform.isWindows) {
@@ -110,6 +126,7 @@ class Speech {
         }
       }
     } catch (e) {
+      if (neural != null) return; // Senri's own voices do not need the system ones
       available = false;
       error = '$e'.contains('MissingPlugin')
           ? 'La synthèse vocale n’est pas prise en charge sur ce système (elle l’est sous Windows, macOS, Android et iOS).'
@@ -124,7 +141,7 @@ class Speech {
 
   static String _norm(String l) => l.replaceAll('_', '-').toLowerCase();
 
-  static int _score(VoiceInfo v, String locale) => (v.natural ? 10 : 0) + (_norm(v.locale) == _norm(locale) ? 5 : 0) - (RegExp('desktop', caseSensitive: false).hasMatch(v.name) ? 2 : 0);
+  static int _score(VoiceInfo v, String locale) => (v.neural ? 20 : 0) + (v.natural ? 10 : 0) + (_norm(v.locale) == _norm(locale) ? 5 : 0) - (RegExp('desktop', caseSensitive: false).hasMatch(v.name) ? 2 : 0);
 
   /// Voices for a locale ("es-ES"), best first. Never another region of Spanish:
   /// a Mexican voice would teach the wrong accent for a Spain Spanish course.
@@ -148,7 +165,7 @@ class Speech {
   Future<void> _apply(VoiceInfo? v) async {
     _active = v;
     final tts = _tts;
-    if (tts == null || (v != null && v.sapi)) return; // SAPI voices are chosen per utterance
+    if (tts == null || (v != null && (v.sapi || v.neural))) return; // these voices are chosen per utterance
     try {
       await tts.setLanguage(_locale).timeout(_platformTimeout, onTimeout: () => null);
       if (v != null) await tts.setVoice({'name': v.name, 'locale': v.locale}).timeout(_platformTimeout, onTimeout: () => null);
@@ -202,8 +219,26 @@ class Speech {
     }
   }
 
+  Future<void> _speakNeural(String text, double rate, int gen) async {
+    try {
+      // slower than 0.7 the voice stops sounding human: the pauses between word groups do the rest
+      final wav = await neural!.synthesize(text, lang: _locale.split('-').first, voice: int.parse(_active!.id), speed: (rate / 0.5).clamp(0.7, 1.5));
+      if (gen != _gen) return;
+      final player = _player ??= AudioPlayer()..onPlayerComplete.listen((_) => _chunkDone());
+      _done = Completer<void>();
+      final done = _done!.future;
+      await player.play(DeviceFileSource(wav)).timeout(const Duration(seconds: 5));
+      // 16-bit mono at 44.1 kHz: the file size gives the duration, in case the end is never signalled
+      await done.timeout(Duration(milliseconds: 1500 + File(wav).lengthSync() * 1000 ~/ 88200), onTimeout: () {});
+    } catch (e) {
+      error = '$e';
+      _chunkDone();
+    }
+  }
+
   Future<void> _speakRaw(String text, double rate, int gen) async {
     if (gen != _gen) return;
+    if (_active != null && _active!.neural) return _speakNeural(text, rate, gen);
     if (_active != null && _active!.sapi) return _speakSapi(text, rate, gen);
     final tts = _tts;
     if (tts == null) return;
@@ -225,7 +260,7 @@ class Speech {
   }
 
   Future<void> speak(String text, {bool slow = false}) async {
-    if (_tts == null || text.trim().isEmpty) return;
+    if (!available || text.trim().isEmpty) return;
     await stop();
     final gen = ++_gen;
     nowPlaying.value = NowPlaying(text: text, playing: true, slow: slow);
@@ -256,7 +291,9 @@ class Speech {
     _gen++;
     if (!nowPlaying.value.playing) return; // calling the native stop() while idle is unsafe on some platforms
     try {
-      if (_active != null && _active!.sapi) {
+      if (_active != null && _active!.neural) {
+        await _player?.stop().timeout(_platformTimeout, onTimeout: () {});
+      } else if (_active != null && _active!.sapi) {
         await _sapi.invokeMethod<void>('stop').timeout(_platformTimeout, onTimeout: () {});
       } else {
         await _tts?.stop().timeout(_platformTimeout, onTimeout: () => null);

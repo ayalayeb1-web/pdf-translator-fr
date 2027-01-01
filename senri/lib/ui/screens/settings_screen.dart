@@ -90,6 +90,12 @@ class SettingsScreen extends StatelessWidget {
               subtitle: '${app.speech.otherRegions(app.language.locale).map((v) => '${v.shortName} (${v.region})').join(', ')} : Senri n’utilise que des voix d’Espagne pour enseigner l’accent castillan.',
               muted: true,
             ),
+          if (app.speech.neural == null)
+            const _Row(
+              title: 'Voix naturelles et conversation orale',
+              subtitle: 'Installez une seule fois « Senri-Voix-Setup.exe » (environ 600 Mo), puis redémarrez Senri. Tout fonctionne ensuite sans internet, et votre voix reste sur cet ordinateur. Adresse : https://github.com/ayalayeb1-web/pdf-translator-fr/releases/tag/senri-voix-1',
+              selectable: true,
+            ),
           if (voices.isNotEmpty && !voices.any((v) => v.natural))
             const _Row(
               title: 'Astuce : voix plus naturelles',
@@ -333,7 +339,7 @@ class _VoicePicker extends StatelessWidget {
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(v.shortName, style: context.text.titleSmall),
-                        Text('${v.region} · ${v.locale}${v.sapi ? ' · interface SAPI' : ''}', style: context.text.bodySmall),
+                        Text('${v.region} · ${v.locale}${v.sapi ? ' · interface SAPI' : ''}${v.neural ? ' · sans internet' : ''}', style: context.text.bodySmall),
                       ]),
                     ),
                     if (v.natural) ...[Tag('Naturelle', color: p.success, icon: Icons.auto_awesome_rounded), const SizedBox(width: 8)],

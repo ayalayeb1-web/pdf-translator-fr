@@ -1,13 +1,18 @@
 // Dialogues: scripted real-life conversations. The partner speaks (with translation on demand),
 // the learner picks a reply; wrong replies are explained, and a report closes the scene.
 import 'dart:async';
+import 'dart:io' show File;
+import 'dart:math' show min;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../audio/neural.dart';
+import '../../audio/recorder.dart';
 import '../../content/dialogue.dart';
 import '../../content/models.dart';
 import '../../core/app_state.dart';
+import '../../core/heard.dart';
 import '../scene.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -139,6 +144,17 @@ class _DialoguePlayerState extends State<DialoguePlayer> {
   bool saved = false;
   Timer? timer;
 
+  // spoken answers (needs the voice pack)
+  final rec = VoiceRecorder();
+  StreamSubscription<double>? levels;
+  Timer? limit;
+  bool recording = false, thinking = false, hideAnswers = false;
+  double level = 0;
+  String? heard; // what was understood when it matched no answer
+  String? micError;
+
+  Neural? get ears => Neural.hears(app.lang) ? app.speech.neural : null;
+
   AppState get app => AppScope.read(context);
   Dialogue get d => widget.dialogue;
   DialogueTurn? get current => turn < d.turns.length ? d.turns[turn] : null;
@@ -148,6 +164,7 @@ class _DialoguePlayerState extends State<DialoguePlayer> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       focus.requestFocus();
+      ears?.prepareToListen().catchError((Object _) {}); // ready before the first answer
       _play();
     });
   }
@@ -155,6 +172,9 @@ class _DialoguePlayerState extends State<DialoguePlayer> {
   @override
   void dispose() {
     timer?.cancel();
+    limit?.cancel();
+    levels?.cancel();
+    rec.dispose();
     scroll.dispose();
     focus.dispose();
     super.dispose();
@@ -197,7 +217,74 @@ class _DialoguePlayerState extends State<DialoguePlayer> {
     });
   }
 
-  Future<void> _choose(int i) async {
+  /// Starts listening; stops by itself after a silence, or when called again.
+  Future<void> _mic() async {
+    if (recording) return _understand();
+    final t = current;
+    if (ears == null || thinking || t == null || !t.mine) return;
+    await app.speech.stop();
+    final path = await rec.start();
+    if (!mounted) return;
+    if (path == null) {
+      setState(() => micError = 'Impossible d’accéder au micro. Vérifiez Paramètres Windows → Confidentialité et sécurité → Microphone.');
+      return;
+    }
+    setState(() {
+      recording = true;
+      heard = micError = null;
+    });
+    var quiet = 1.0; // the room's own noise level
+    DateTime? voiceAt;
+    levels = rec.level.listen((v) {
+      setState(() => level = v);
+      quiet = min(quiet, v);
+      if (v > quiet + 0.2) voiceAt = DateTime.now();
+      if (voiceAt != null && DateTime.now().difference(voiceAt!) > const Duration(milliseconds: 1500)) _understand();
+    });
+    limit = Timer(const Duration(seconds: 20), _understand);
+  }
+
+  Future<void> _understand() async {
+    if (!recording) return;
+    limit?.cancel();
+    levels?.cancel();
+    setState(() {
+      recording = false;
+      thinking = true;
+      level = 0;
+    });
+    final t = current;
+    final path = await rec.stop();
+    String text = '';
+    try {
+      if (path != null) text = await ears!.transcribe(path);
+    } catch (_) {
+      micError = 'La reconnaissance vocale n’a pas pu lire cet enregistrement.';
+    }
+    if (path != null) File(path).delete().ignore(); // conversations are not kept
+    if (!mounted) return;
+    setState(() => thinking = false);
+    if (t == null || t != current) return; // answered with the mouse meanwhile
+    await answer(text);
+  }
+
+  /// A spoken answer, as understood by the recogniser.
+  Future<void> answer(String text) async {
+    final t = current!;
+    final i = Heard.match(text, [for (final c in t.choices) c.text], app.lang);
+    if (i == null || tried.contains(i)) {
+      setState(() => heard = text);
+      return;
+    }
+    setState(() {
+      heard = null;
+      if (!t.choices[i].ok) hideAnswers = false; // show why it is wrong
+    });
+    await _choose(i, spoken: true);
+  }
+
+  Future<void> _choose(int i, {bool spoken = false}) async {
+    if (recording || thinking) return;
     final t = current;
     if (t == null || !t.mine || tried.contains(i) && !t.choices[i].ok) return;
     final c = t.choices[i];
@@ -210,10 +297,11 @@ class _DialoguePlayerState extends State<DialoguePlayer> {
     if (tried.isEmpty) firstTry++;
     setState(() {
       bubbles.add(_Bubble(mine: true, text: c.text, fr: c.fr, reading: c.reading));
+      heard = null;
       turn++;
     });
     _toBottom();
-    await app.speech.speak(c.text);
+    if (!spoken) await app.speech.speak(c.text); // after a spoken answer the partner replies at once
     if (mounted) _play();
   }
 
@@ -265,6 +353,11 @@ class _DialoguePlayerState extends State<DialoguePlayer> {
       setState(() => showFr = !showFr);
       return KeyEventResult.handled;
     }
+    if (k == LogicalKeyboardKey.keyM) {
+      _mic();
+      return KeyEventResult.handled;
+    }
+    if (recording) return KeyEventResult.ignored;
     if (k == LogicalKeyboardKey.space) {
       final last = bubbles.lastWhere((b) => !b.mine, orElse: () => _Bubble(mine: false, text: ''));
       if (last.text.isNotEmpty) app.speech.speak(last.text);
@@ -352,7 +445,40 @@ class _DialoguePlayerState extends State<DialoguePlayer> {
                           Text('1 · 2 · 3', style: context.text.labelSmall),
                         ]),
                         const SizedBox(height: 12),
-                        for (final (i, c) in t.choices.indexed) _ChoiceView(index: i, choice: c, wrong: tried.contains(i), showFr: showFr, onTap: () => _choose(i)),
+                        if (ears != null) ...[
+                          Row(children: [
+                            RecordButton(recording: recording, level: level, onTap: _mic),
+                            const SizedBox(width: 18),
+                            Expanded(
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text(thinking ? 'Je réfléchis à ce que vous avez dit…' : recording ? 'Je vous écoute…' : 'Répondez à voix haute  (M)', style: context.text.titleMedium),
+                                Text(
+                                  recording ? 'J’arrête tout seul quand vous avez fini.' : 'Dites l’une des réponses. Votre voix reste sur cet ordinateur.',
+                                  style: context.text.bodySmall,
+                                ),
+                              ]),
+                            ),
+                            TextButton.icon(
+                              onPressed: () => setState(() => hideAnswers = !hideAnswers),
+                              icon: Icon(hideAnswers ? Icons.visibility_rounded : Icons.visibility_off_rounded, size: 18),
+                              label: Text(hideAnswers ? 'Voir les réponses' : 'Cacher les réponses'),
+                            ),
+                          ]),
+                          const SizedBox(height: 12),
+                        ] else if (Neural.hears(app.lang))
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Text('Pour répondre à voix haute, installez les voix Senri (voir Paramètres → Voix).', style: context.text.bodySmall),
+                          ),
+                        if (micError != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(micError!, style: context.text.bodySmall!.copyWith(color: p.danger))),
+                        if (heard != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: hideAnswers
+                                ? Text(heard!.isEmpty ? 'Je n’ai rien compris. Parlez plus près du micro.' : 'J’ai entendu : « $heard ». Ce n’est pas l’une des réponses prévues. Réessayez, ou affichez les réponses.', style: context.text.bodyMedium)
+                                : HeardWords(expected: t.choices.firstWhere((c) => c.ok).text, heard: heard!),
+                          ),
+                        if (!hideAnswers || ears == null) for (final (i, c) in t.choices.indexed) _ChoiceView(index: i, choice: c, wrong: tried.contains(i), showFr: showFr, onTap: () => _choose(i)),
                       ]),
                     ),
                   ),
