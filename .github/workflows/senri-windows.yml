@@ -127,7 +127,7 @@ jobs:
       - name: Require the real-window test
         if: steps.itest.outcome != 'success'
         shell: pwsh
-        run: throw "Real-window integration test did not pass: release not published"
+        run: throw "Real-window integration test did not pass, release not published"
 
       - name: Publish pre-release
         if: github.event_name == 'workflow_dispatch' || github.ref_name == 'claude/happy-mayer-eb0gcy'
