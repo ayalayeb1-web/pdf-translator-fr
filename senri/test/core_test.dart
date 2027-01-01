@@ -35,6 +35,15 @@ void main() {
     }
   });
 
+  test('listening hides its text behind audio, writing asks for a typed answer, texts keep their spaces', () {
+    final lessons = {for (final l in load('de').writtenLessons) l.id: l};
+    List<PracticeStep> steps(String id) => Practice(Random(1)).build(lessons[id]!, [], lang: 'de');
+    expect(steps('de-a1-h-bahnhof').every((s) => s.kind == StepKind.reading && s.audio!.startsWith('Achtung an Gleis')), isTrue);
+    expect(steps('de-a1-r-amina').first.audio, isNull);
+    expect(steps('de-a1-ex-formular').every((s) => s.kind == StepKind.typeIt && s.prompt.isNotEmpty), isTrue);
+    expect(lessons['de-a1-r-amina']!.readingText('de'), startsWith('Guten Tag! Ich heiße'));
+  });
+
   test('dialogues: seven scenes per language, every learner turn has a right answer and explained wrong ones', () {
     final all = Dialogue.parse(File('assets/content/dialogues.json').readAsStringSync());
     for (final code in ['ja', 'es', 'it', 'de']) {

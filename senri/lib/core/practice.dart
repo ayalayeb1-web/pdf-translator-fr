@@ -22,7 +22,7 @@ class PracticeStep {
         StepKind.typeIt => 'Écrivez-le',
         StepKind.fill => 'Complétez la phrase',
         StepKind.order => 'Remettez la phrase dans l’ordre',
-        StepKind.reading => 'Répondez à partir du texte',
+        StepKind.reading => audio == null ? 'Répondez à partir du texte' : 'Répondez à partir de ce que vous entendez',
       };
 }
 
@@ -91,6 +91,8 @@ class Practice {
         for (final e in lesson.exercises) {
           if (e.isOrder) {
             steps.add(PracticeStep(kind: StepKind.order, prompt: e.meaning, answer: e.order.join(' '), tiles: _shuffled(e.order), audio: e.order.join(sep)));
+          } else if (e.write != null) {
+            steps.add(PracticeStep(kind: StepKind.typeIt, prompt: e.meaning, answer: e.write!, audio: e.write));
           } else if (e.fill != null && e.answer != null) {
             steps.add(PracticeStep(
               kind: StepKind.fill,
@@ -105,7 +107,7 @@ class Practice {
         return steps;
       case LessonType.reading:
         for (final q in lesson.questions) {
-          steps.add(PracticeStep(kind: StepKind.reading, prompt: q.q, answer: q.answer, options: _shuffled(q.options)));
+          steps.add(PracticeStep(kind: StepKind.reading, prompt: q.q, answer: q.answer, options: _shuffled(q.options), audio: lesson.listening ? lesson.readingText(lang) : null));
         }
         return steps;
     }

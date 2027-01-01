@@ -111,7 +111,7 @@ class _LessonPlayerState extends State<LessonPlayer> {
         steps.add(s);
         retried.add(steps.length - 1);
       }
-    } else if (s.kind != StepKind.listen && s.audio != null && s.kind != StepKind.meaning) {
+    } else if (s.audio != null && !const {StepKind.listen, StepKind.meaning, StepKind.reading}.contains(s.kind)) {
       app.speech.speak(s.audio!);
     }
     if (res.correct && app.autoAdvance) {
@@ -400,7 +400,8 @@ class _LessonPlayerState extends State<LessonPlayer> {
         body = Column(children: [
           Text(s.prompt, textAlign: TextAlign.center, style: context.text.headlineMedium),
           const SizedBox(height: 10),
-          TextButton.icon(onPressed: () => _showText(context), icon: const Icon(Icons.article_rounded, size: 18), label: const Text('Revoir le texte')),
+          if (s.audio != null) ...[SpeakButtons(s.audio!), const SizedBox(height: 10)],
+          TextButton.icon(onPressed: () => _showText(context), icon: const Icon(Icons.article_rounded, size: 18), label: Text(s.audio == null ? 'Revoir le texte' : 'Lire le texte entendu')),
           const SizedBox(height: 26),
           _options(context, s),
         ]);
@@ -785,7 +786,15 @@ class _Learn extends StatelessWidget {
             ),
         ]);
       case LessonType.reading:
-        content = Panel(child: _ReadingText(lesson: lesson, withAudio: true));
+        content = Panel(
+          child: lesson.listening
+              ? Row(children: [
+                  SpeakButtons(lesson.readingText(AppScope.of(context).lang)),
+                  const SizedBox(width: 14),
+                  Expanded(child: Text('Écoutez deux fois sans lire, comme à l’examen. Le texte reste disponible pendant les questions.', style: context.text.bodyLarge)),
+                ])
+              : _ReadingText(lesson: lesson, withAudio: true),
+        );
     }
     return Column(children: [
       Expanded(
@@ -878,7 +887,7 @@ class _ReadingTextState extends State<_ReadingText> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (widget.withAudio)
         Row(children: [
-          SpeakButtons(l.readingText),
+          SpeakButtons(l.readingText(AppScope.of(context).lang)),
           const SizedBox(width: 14),
           Expanded(child: Text('Survolez un mot pour sa lecture et son sens.', style: context.text.bodySmall)),
           TextButton.icon(
@@ -888,7 +897,7 @@ class _ReadingTextState extends State<_ReadingText> {
           ),
         ]),
       const SizedBox(height: 16),
-      Wrap(runSpacing: 6, children: [
+      Wrap(spacing: AppScope.of(context).lang == 'ja' ? 0 : 7, runSpacing: 6, children: [
         for (final t in l.tokens)
           t.meaning.isEmpty
               ? Text(t.text, style: context.text.headlineSmall!.copyWith(height: 1.9))

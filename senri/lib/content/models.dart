@@ -96,8 +96,9 @@ class Example {
 }
 
 class Exercise {
-  Exercise({this.fill, this.options = const [], this.answer, this.order = const [], this.meaning = ''});
+  Exercise({this.fill, this.write, this.options = const [], this.answer, this.order = const [], this.meaning = ''});
   final String? fill;
+  final String? write; // a whole answer to type; [meaning] is the instruction
   final List<String> options;
   final String? answer;
   final List<String> order;
@@ -106,6 +107,7 @@ class Exercise {
 
   factory Exercise.fromJson(Map<String, dynamic> j) => Exercise(
         fill: j['fill'] as String?,
+        write: j['write'] as String?,
         options: ((j['options'] ?? []) as List).cast<String>(),
         answer: j['answer'] as String?,
         order: ((j['order'] ?? []) as List).cast<String>(),
@@ -140,6 +142,7 @@ class Lesson {
     this.tokens = const [],
     this.translation = '',
     this.questions = const [],
+    this.listening = false,
     this.written = true,
   });
 
@@ -152,6 +155,9 @@ class Lesson {
   final List<Token> tokens;
   final List<Question> questions;
 
+  /// A reading lesson whose text is heard, not shown.
+  final bool listening;
+
   /// False for syllabus entries (B1–C2) whose content has not been written yet.
   final bool written;
 
@@ -160,7 +166,7 @@ class Lesson {
         LessonType.kanji => 'Kanji',
         LessonType.vocab => 'Vocabulaire',
         LessonType.grammar => 'Grammaire',
-        LessonType.reading => 'Lecture',
+        LessonType.reading => listening ? 'Écoute' : 'Lecture',
       };
 
   /// A concrete, checkable objective for the lesson.
@@ -175,6 +181,7 @@ class Lesson {
       case LessonType.grammar:
         return written ? 'Utiliser la structure « $point » dans une phrase' : 'Programme : $point';
       case LessonType.reading:
+        if (listening) return 'Comprendre à l’oreille et répondre à ${questions.length} questions';
         return written ? 'Comprendre un court texte authentique et répondre à ${questions.length} questions' : 'Programme : $point';
     }
   }
@@ -206,12 +213,13 @@ class Lesson {
         final m = e as Map<String, dynamic>;
         return Question(m['q'] as String, (m['options'] as List).cast<String>(), m['answer'] as String);
       }),
+      listening: j['listening'] == true,
       written: j['ai'] != true,
     );
   }
 
-  /// Every item the lesson teaches, including grammar examples' vocabulary.
-  String get readingText => tokens.map((t) => t.text).join();
+  /// The whole text; Japanese is written without spaces between words.
+  String readingText(String lang) => tokens.map((t) => t.text).join(lang == 'ja' ? '' : ' ');
 }
 
 class Unit {
