@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Deutsch zu zweit</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Deutsch">
+<meta name="theme-color" content="#2b170c">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="icon" href="icone.png">
+<style>
+/* Verre ambré des flacons de pharmacie (sombre), porcelaine des pots d'officine (clair). */
+:root{
+  --fond:#2b170c;--verre:#3d2313;--bord:#65401f;--texte:#fbeedd;--doux:#d3b192;--ambre:#f2a93b;--sur-ambre:#2b1503;
+  --etiq:#fffdf8;--encre:#241a14;--encre2:#6a584b;
+  --der:#1d5fc4;--die:#c42a35;--das:#16794a;--ok:#7fd39a;--non:#ff9d92;
+  --titre:"DIN Alternate","Bahnschrift","Avenir Next",sans-serif;--corps:"Avenir Next","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark}
+:root[data-mode=clair]{--fond:#dfe9e8;--verre:#f4f9f8;--bord:#a9c0bd;--texte:#122c2b;--doux:#486462;--ambre:#8a4b00;--sur-ambre:#fff;--ok:#16794a;--non:#b3202b;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--fond);color:var(--texte);font:17px/1.45 var(--corps);min-height:100dvh;overscroll-behavior-y:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--ambre);outline-offset:3px}
+h1{font:700 2rem/1.1 var(--titre)}h2{font:700 1.3rem/1.2 var(--titre)}
+main{max-width:560px;margin:auto;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 104px)}
+main>*+*{margin-top:26px}
+.doux{color:var(--doux)}.petit{font-size:.9rem}
+.btn{min-height:54px;padding:12px 20px;border:0;border-radius:14px;background:var(--ambre);color:var(--sur-ambre);font-weight:700;width:100%}
+.btn.sec{background:none;border:1.5px solid var(--bord);color:var(--texte);font-weight:600}
+.btn:disabled{opacity:.45}
+.ligne{display:flex;gap:10px;align-items:center}.ligne>*{flex:1}
+nav{position:fixed;inset:auto 0 0;background:var(--verre);border-top:1px solid var(--bord);padding-bottom:env(safe-area-inset-bottom)}
+nav div{display:flex;max-width:560px;margin:auto}
+nav button{flex:1;min-height:62px;background:none;border:0;border-top:4px solid transparent;color:var(--doux);font-weight:600}
+nav button[aria-current]{color:var(--texte);border-color:var(--ambre)}
+/* pilulier de la semaine */
+.pilulier{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;background:var(--bord);border:3px solid var(--bord);border-radius:16px;overflow:hidden}
+.case{background:var(--verre);text-align:center;padding:8px 0 12px;font-size:.85rem;color:var(--doux)}
+.case.auj{background:color-mix(in srgb,var(--ambre) 22%,var(--verre));color:var(--texte);font-weight:700}
+.gel{position:relative;width:24px;height:46px;border-radius:12px;border:2px solid var(--bord);margin:8px auto 6px;overflow:hidden}
+.auj .gel{border-color:var(--ambre)}
+.gel i{position:absolute;inset:auto 0 0;background:var(--ambre)}
+.durees{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.durees button{min-height:66px;border-radius:14px;border:1.5px solid var(--bord);background:none;font:700 1.5rem/1 var(--titre)}
+.durees button small{display:block;font:500 .8rem var(--corps);margin-top:4px}
+.durees button[aria-pressed=true]{background:var(--ambre);color:var(--sur-ambre);border-color:var(--ambre)}
+ol.plan{list-style:none;padding:0}ol.plan li{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--bord)}
+.chiffres{display:grid;grid-template-columns:1fr auto;gap:8px 20px}.chiffres dd{font:700 1.15rem var(--titre);text-align:right}
+/* tiroirs de mots */
+details{border-bottom:1px solid var(--bord)}
+summary{min-height:58px;display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;font-weight:600}
+summary::-webkit-details-marker{display:none}summary span:first-child{flex:1}
+.mot{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--bord) 50%,transparent)}
+.mot>div{flex:1;min-width:0}.mot b{font-weight:700}
+.art{display:inline-block;color:#fff;border-radius:6px;padding:0 8px;font-weight:700}
+.der{background:var(--der)}.die{background:var(--die)}.das{background:var(--das)}
+.son{flex:none;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--bord);background:none;display:grid;place-items:center}
+.son svg{width:22px;fill:currentColor}
+input[type=search],input[type=text],select{width:100%;min-height:52px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--bord);background:var(--verre)}
+label{display:block;font-weight:600}label>input,label>select{margin-top:6px;font-weight:400}
+/* séance : l'étiquette du flacon */
+.seance{min-height:100dvh;display:flex;flex-direction:column;padding-bottom:calc(env(safe-area-inset-bottom) + 18px)}
+.seance>*+*{margin-top:16px}
+.haut{display:flex;align-items:center;gap:14px}.haut progress{flex:1;height:10px;accent-color:var(--ambre)}
+.haut button{width:48px;height:48px;border:0;background:none;font-size:1.7rem}
+.etiq{flex:1;display:flex;flex-direction:column;justify-content:center;background:var(--etiq);color:var(--encre);border-radius:6px;padding:26px 22px 26px 40px;position:relative;overflow:hidden;min-height:300px}
+.etiq:before{content:"";position:absolute;inset:0 auto 0 0;width:18px;background:var(--bande,#b7a898)}
+.etiq .grand{font:700 clamp(2rem,10vw,3rem)/1.08 var(--titre);hyphens:manual;overflow-wrap:anywhere}
+.etiq .cons{color:var(--encre2);margin-bottom:12px}
+.etiq hr{border:0;border-top:1.5px solid #ddd0c3;margin:18px 0}
+.etiq .ex{font-size:1.12rem;font-weight:600}.etiq .son{border-color:#b7a898}
+.etiq .pl{color:var(--encre2)}
+.sons{display:flex;gap:10px;margin-top:16px}.sons .btn{width:auto;padding:10px 14px;min-height:48px;border-color:#b7a898;color:var(--encre)}
+.b3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.b3 .btn{color:#fff;font-size:1.25rem}
+.b4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.b4 .btn{padding:8px 2px;font-size:.95rem;min-height:64px}
+.b4 small{display:block;font-weight:500;font-size:.8rem}
+.juste{color:var(--das);font-weight:700}.faux{color:var(--die);font-weight:700}
+.avis{border-left:5px solid var(--ambre);padding:4px 0 4px 14px}
+#dit{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 78px);background:var(--texte);color:var(--fond);padding:14px 18px;border-radius:12px;max-width:520px;margin:auto;font-weight:600}
+#dit:empty{display:none}
+.coche{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--bord)}.coche input{width:26px;height:26px;accent-color:var(--ambre)}
+.coche span{flex:1}
+@media(prefers-reduced-motion:no-preference){.gel i{transition:height .5s}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="dit" role="status"></div>
+
+<!-- ═════════ CONTENU ═════════
+Une ligne par mot. Pour ajouter un mot, copiez une ligne et changez tout, y compris "id" (jamais deux fois le même).
+"art" : "der", "die", "das", ou "" si ce n'est pas un nom. "pl" : le pluriel, ou "" s'il n'est pas utilisé.
+"theme" doit exister dans la liste des thèmes. L'application signale les erreurs dans l'onglet Nous. -->
+<script type="application/json" id="themes">
+[
+{"id":"saluer","nom":"Saluer et répondre","niveau":"A1"},
+{"id":"famille","nom":"Famille et personnes","niveau":"A1"},
+{"id":"presenter","nom":"Se présenter et remplir un formulaire","niveau":"A1"},
+{"id":"nombres","nom":"Nombres et quantités","niveau":"A1"},
+{"id":"temps","nom":"Le temps qui passe","niveau":"A1"},
+{"id":"maison","nom":"La maison","niveau":"A1"},
+{"id":"manger","nom":"Manger et boire","niveau":"A1"},
+{"id":"courses","nom":"Acheter et payer","niveau":"A1"},
+{"id":"ville","nom":"En ville et en voyage","niveau":"A1"},
+{"id":"travail","nom":"Travailler et apprendre","niveau":"A1"},
+{"id":"corps","nom":"Le corps et la santé","niveau":"A1"},
+{"id":"apotheke","nom":"Premiers mots de pharmacie et de laboratoire","niveau":"A1"},
+{"id":"verbes","nom":"Verbes de tous les jours","niveau":"A1"},
+{"id":"qualites","nom":"Décrire","niveau":"A1"},
+{"id":"petits","nom":"Petits mots très utiles","niveau":"A1"}
+]
+</script>
+<script type="application/json" id="mots">
+[
+{"id":"a1-saluer-01","de":"hallo","art":"","pl":"","fr":"bonjour, salut","ex":"Hallo, ich bin Amina.","exFr":"Salut, je suis Amina.","theme":"saluer","niveau":"A1"},
+{"id":"a1-saluer-02","de":"guten Morgen","art":"","pl":"","fr":"bonjour (le matin)","ex":"Guten Morgen, Frau Klein!","exFr":"Bonjour, madame Klein !","theme":"saluer","niveau":"A1"},
+{"id":"a1-saluer-03","de":"guten Tag","art":"","pl":"","fr":"bonjour (dans la journée)","ex":"Guten Tag, wie geht es Ihnen?","exFr":"Bonjour, comment allez-vous ?","theme":"saluer","niveau":"A1"},
+{"id":"a1-saluer-04","de":"guten Abend","art":"","pl":"","fr":"bonsoir","ex":"Guten Abend, Herr Weber.","exFr":"Bonsoir, monsieur Weber.","theme":"saluer","niveau":"A1"},
+{"id":"a1-saluer-05","de":"gute Nacht","art":"","pl":"","fr":"bonne nuit","ex":"Gute Nacht, bis morgen!","exFr":"Bonne nuit, à demain !","theme":"saluer","niveau":"A1"},
+{"id":"a1-saluer-06","de":"auf Wiedersehen","art":"","pl":"","fr":"au revoir","ex":"Auf Wiedersehen und danke!","exFr":"Au revoir et merci !","theme":"saluer","niveau":"A1"},
+{"id":"a1-saluer-07","de":"tschüss","art":"","pl":"","fr":"salut (en partant)","ex":"Tschüss, bis bald!","exFr":"Salut, à bientôt !","theme":"saluer","niveau":"A1"},
+{"id":"a1-saluer-08","de":"danke","art":"","pl":"","fr":"merci","ex":"Danke, sehr nett.","exFr":"Merci, c'est très gentil.","theme":"saluer","niveau":"A1"},
+{"id":"a1-saluer-09","de":"bitte","art":"","pl":"","fr":"s'il vous plaît ; je vous en prie","ex":"Einen Kaffee, bitte.","exFr":"Un café, s'il vous plaît.","theme":"saluer","niveau":"A1"},
+{"id":"a1-saluer-10","de":"ja","art":"","pl":"","fr":"oui","ex":"Ja, das stimmt.","exFr":"Oui, c'est exact.","theme":"saluer","niveau":"A1"},
+{"id":"a1-saluer-11","de":"nein","art":"","pl":"","fr":"non","ex":"Nein, danke.","exFr":"Non, merci.","theme":"saluer","niveau":"A1"},
+{"id":"a1-saluer-12","de":"Entschuldigung","art":"","pl":"","fr":"pardon, excusez-moi","ex":"Entschuldigung, wo ist der Bahnhof?","exFr":"Excusez-moi, où est la gare ?","theme":"saluer","niveau":"A1"},
+{"id":"a1-saluer-13","de":"vielleicht","art":"","pl":"","fr":"peut-être","ex":"Vielleicht komme ich morgen.","exFr":"Je viendrai peut-être demain.","theme":"saluer","niveau":"A1"},
+{"id":"a1-saluer-14","de":"gern","art":"","pl":"","fr":"volontiers, avec plaisir","ex":"Ich trinke gern Tee.","exFr":"J'aime boire du thé.","theme":"saluer","niveau":"A1"},
+{"id":"a1-saluer-15","de":"willkommen","art":"","pl":"","fr":"bienvenue","ex":"Willkommen in Deutschland!","exFr":"Bienvenue en Allemagne !","theme":"saluer","niveau":"A1"},
+{"id":"a1-saluer-16","de":"natürlich","art":"","pl":"","fr":"bien sûr","ex":"Natürlich helfe ich dir.","exFr":"Bien sûr que je t'aide.","theme":"saluer","niveau":"A1"},
+{"id":"a1-famille-01","de":"Familie","art":"die","pl":"Familien","fr":"la famille","ex":"Meine Familie wohnt in Algerien.","exFr":"Ma famille habite en Algérie.","theme":"famille","niveau":"A1"},
+{"id":"a1-famille-02","de":"Mann","art":"der","pl":"Männer","fr":"l'homme ; le mari","ex":"Mein Mann ist Apotheker.","exFr":"Mon mari est pharmacien.","theme":"famille","niveau":"A1"},
+{"id":"a1-famille-03","de":"Frau","art":"die","pl":"Frauen","fr":"la femme ; madame","ex":"Die Frau kauft Brot.","exFr":"La femme achète du pain.","theme":"famille","niveau":"A1"},
+{"id":"a1-famille-04","de":"Kind","art":"das","pl":"Kinder","fr":"l'enfant","ex":"Das Kind spielt im Garten.","exFr":"L'enfant joue dans le jardin.","theme":"famille","niveau":"A1"},
+{"id":"a1-famille-05","de":"Mutter","art":"die","pl":"Mütter","fr":"la mère","ex":"Meine Mutter heißt Salima.","exFr":"Ma mère s'appelle Salima.","theme":"famille","niveau":"A1"},
+{"id":"a1-famille-06","de":"Vater","art":"der","pl":"Väter","fr":"le père","ex":"Mein Vater arbeitet viel.","exFr":"Mon père travaille beaucoup.","theme":"famille","niveau":"A1"},
+{"id":"a1-famille-07","de":"Eltern","art":"die","pl":"","pluriel_seul":true,"fr":"les parents (père et mère)","ex":"Meine Eltern wohnen in Oran.","exFr":"Mes parents habitent à Oran.","theme":"famille","niveau":"A1"},
+{"id":"a1-famille-08","de":"Bruder","art":"der","pl":"Brüder","fr":"le frère","ex":"Mein Bruder lernt Deutsch.","exFr":"Mon frère apprend l'allemand.","theme":"famille","niveau":"A1"},
+{"id":"a1-famille-09","de":"Schwester","art":"die","pl":"Schwestern","fr":"la sœur","ex":"Ich habe eine Schwester.","exFr":"J'ai une sœur.","theme":"famille","niveau":"A1"},
+{"id":"a1-famille-10","de":"Sohn","art":"der","pl":"Söhne","fr":"le fils","ex":"Ihr Sohn ist fünf Jahre alt.","exFr":"Son fils (à elle) a cinq ans.","theme":"famille","niveau":"A1"},
+{"id":"a1-famille-11","de":"Tochter","art":"die","pl":"Töchter","fr":"la fille (enfant de)","ex":"Unsere Tochter geht in die Schule.","exFr":"Notre fille va à l'école.","theme":"famille","niveau":"A1"},
+{"id":"a1-famille-12","de":"Geschwister","art":"die","pl":"","pluriel_seul":true,"fr":"les frères et sœurs","ex":"Hast du Geschwister?","exFr":"As-tu des frères et sœurs ?","theme":"famille","niveau":"A1"},
+{"id":"a1-famille-13","de":"Großeltern","art":"die","pl":"","pluriel_seul":true,"fr":"les grands-parents","ex":"Wir besuchen die Großeltern.","exFr":"Nous rendons visite aux grands-parents.","theme":"famille","niveau":"A1"},
+{"id":"a1-famille-14","de":"Junge","art":"der","pl":"Jungen","fr":"le garçon","ex":"Der Junge ist müde.","exFr":"Le garçon est fatigué.","theme":"famille","niveau":"A1"},
+{"id":"a1-famille-15","de":"Mädchen","art":"das","pl":"Mädchen","fr":"la fille, la jeune fille","ex":"Das Mädchen liest ein Buch.","exFr":"La fille lit un livre.","theme":"famille","niveau":"A1"},
+{"id":"a1-famille-16","de":"Freund","art":"der","pl":"Freunde","fr":"l'ami","ex":"Mein Freund kommt aus Berlin.","exFr":"Mon ami vient de Berlin.","theme":"famille","niveau":"A1"},
+{"id":"a1-famille-17","de":"Freundin","art":"die","pl":"Freundinnen","fr":"l'amie","ex":"Meine Freundin spricht Arabisch.","exFr":"Mon amie parle arabe.","theme":"famille","niveau":"A1"},
+{"id":"a1-famille-18","de":"Leute","art":"die","pl":"","pluriel_seul":true,"fr":"les gens","ex":"Die Leute sind freundlich.","exFr":"Les gens sont aimables.","theme":"famille","niveau":"A1"},
+{"id":"a1-famille-19","de":"Nachbar","art":"der","pl":"Nachbarn","fr":"le voisin","ex":"Der Nachbar ist nett.","exFr":"Le voisin est gentil.","theme":"famille","niveau":"A1"},
+{"id":"a1-presenter-01","de":"Name","art":"der","pl":"Namen","fr":"le nom","ex":"Mein Name ist Karim.","exFr":"Mon nom est Karim.","theme":"presenter","niveau":"A1"},
+{"id":"a1-presenter-02","de":"Vorname","art":"der","pl":"Vornamen","fr":"le prénom","ex":"Wie ist Ihr Vorname?","exFr":"Quel est votre prénom ?","theme":"presenter","niveau":"A1"},
+{"id":"a1-presenter-03","de":"Familienname","art":"der","pl":"Familiennamen","fr":"le nom de famille","ex":"Mein Familienname ist lang.","exFr":"Mon nom de famille est long.","theme":"presenter","niveau":"A1"},
+{"id":"a1-presenter-04","de":"Adresse","art":"die","pl":"Adressen","fr":"l'adresse","ex":"Wie ist Ihre Adresse?","exFr":"Quelle est votre adresse ?","theme":"presenter","niveau":"A1"},
+{"id":"a1-presenter-05","de":"Telefonnummer","art":"die","pl":"Telefonnummern","fr":"le numéro de téléphone","ex":"Meine Telefonnummer ist neu.","exFr":"Mon numéro de téléphone est nouveau.","theme":"presenter","niveau":"A1"},
+{"id":"a1-presenter-06","de":"Geburtsdatum","art":"das","pl":"Geburtsdaten","fr":"la date de naissance","ex":"Wie ist Ihr Geburtsdatum?","exFr":"Quelle est votre date de naissance ?","theme":"presenter","niveau":"A1"},
+{"id":"a1-presenter-07","de":"Alter","art":"das","pl":"","fr":"l'âge","ex":"Name und Alter, bitte.","exFr":"Nom et âge, s'il vous plaît.","theme":"presenter","niveau":"A1"},
+{"id":"a1-presenter-08","de":"Beruf","art":"der","pl":"Berufe","fr":"la profession","ex":"Was sind Sie von Beruf?","exFr":"Quelle est votre profession ?","theme":"presenter","niveau":"A1"},
+{"id":"a1-presenter-09","de":"Land","art":"das","pl":"Länder","fr":"le pays","ex":"Aus welchem Land kommen Sie?","exFr":"De quel pays venez-vous ?","theme":"presenter","niveau":"A1"},
+{"id":"a1-presenter-10","de":"Sprache","art":"die","pl":"Sprachen","fr":"la langue (parlée)","ex":"Ich spreche drei Sprachen.","exFr":"Je parle trois langues.","theme":"presenter","niveau":"A1"},
+{"id":"a1-presenter-11","de":"Formular","art":"das","pl":"Formulare","fr":"le formulaire","ex":"Das Formular ist auf Deutsch.","exFr":"Le formulaire est en allemand.","theme":"presenter","niveau":"A1"},
+{"id":"a1-presenter-12","de":"Unterschrift","art":"die","pl":"Unterschriften","fr":"la signature","ex":"Hier fehlt die Unterschrift.","exFr":"Il manque la signature ici.","theme":"presenter","niveau":"A1"},
+{"id":"a1-presenter-13","de":"Pass","art":"der","pl":"Pässe","fr":"le passeport","ex":"Mein Pass ist in der Tasche.","exFr":"Mon passeport est dans le sac.","theme":"presenter","niveau":"A1"},
+{"id":"a1-presenter-14","de":"Visum","art":"das","pl":"Visa","fr":"le visa","ex":"Ich brauche ein Visum.","exFr":"J'ai besoin d'un visa.","theme":"presenter","niveau":"A1"},
+{"id":"a1-presenter-15","de":"Algerien","art":"","pl":"","fr":"l'Algérie","ex":"Ich komme aus Algerien.","exFr":"Je viens d'Algérie.","theme":"presenter","niveau":"A1"},
+{"id":"a1-presenter-16","de":"Deutschland","art":"","pl":"","fr":"l'Allemagne","ex":"Wir fahren nach Deutschland.","exFr":"Nous allons en Allemagne.","theme":"presenter","niveau":"A1"},
+{"id":"a1-presenter-17","de":"Deutsch","art":"","pl":"","fr":"l'allemand (langue)","ex":"Ich lerne Deutsch.","exFr":"J'apprends l'allemand.","theme":"presenter","niveau":"A1"},
+{"id":"a1-presenter-18","de":"Französisch","art":"","pl":"","fr":"le français (langue)","ex":"Sie spricht Französisch.","exFr":"Elle parle français.","theme":"presenter","niveau":"A1"},
+{"id":"a1-presenter-19","de":"Arabisch","art":"","pl":"","fr":"l'arabe (langue)","ex":"Wir sprechen zu Hause Arabisch.","exFr":"Nous parlons arabe à la maison.","theme":"presenter","niveau":"A1"},
+{"id":"a1-presenter-20","de":"verheiratet","art":"","pl":"","fr":"marié, mariée","ex":"Wir sind verheiratet.","exFr":"Nous sommes mariés.","theme":"presenter","niveau":"A1"},
+{"id":"a1-presenter-21","de":"ledig","art":"","pl":"","fr":"célibataire","ex":"Mein Bruder ist ledig.","exFr":"Mon frère est célibataire.","theme":"presenter","niveau":"A1"},
+{"id":"a1-nombres-01","de":"null","art":"","pl":"","fr":"zéro","ex":"Die Nummer beginnt mit null.","exFr":"Le numéro commence par zéro.","theme":"nombres","niveau":"A1"},
+{"id":"a1-nombres-02","de":"eins","art":"","pl":"","fr":"un","ex":"Eins und eins ist zwei.","exFr":"Un et un font deux.","theme":"nombres","niveau":"A1"},
+{"id":"a1-nombres-03","de":"zwei","art":"","pl":"","fr":"deux","ex":"Wir haben zwei Kinder.","exFr":"Nous avons deux enfants.","theme":"nombres","niveau":"A1"},
+{"id":"a1-nombres-04","de":"drei","art":"","pl":"","fr":"trois","ex":"Ich nehme drei Brötchen.","exFr":"Je prends trois petits pains.","theme":"nombres","niveau":"A1"},
+{"id":"a1-nombres-05","de":"vier","art":"","pl":"","fr":"quatre","ex":"Der Tisch hat vier Beine.","exFr":"La table a quatre pieds.","theme":"nombres","niveau":"A1"},
+{"id":"a1-nombres-06","de":"fünf","art":"","pl":"","fr":"cinq","ex":"Ich arbeite fünf Tage.","exFr":"Je travaille cinq jours.","theme":"nombres","niveau":"A1"},
+{"id":"a1-nombres-07","de":"sechs","art":"","pl":"","fr":"six","ex":"Der Kurs beginnt um sechs Uhr.","exFr":"Le cours commence à six heures.","theme":"nombres","niveau":"A1"},
+{"id":"a1-nombres-08","de":"sieben","art":"","pl":"","fr":"sept","ex":"Eine Woche hat sieben Tage.","exFr":"Une semaine a sept jours.","theme":"nombres","niveau":"A1"},
+{"id":"a1-nombres-09","de":"acht","art":"","pl":"","fr":"huit","ex":"Ich stehe um acht Uhr auf.","exFr":"Je me lève à huit heures.","theme":"nombres","niveau":"A1"},
+{"id":"a1-nombres-10","de":"neun","art":"","pl":"","fr":"neuf","ex":"Es ist neun Uhr.","exFr":"Il est neuf heures.","theme":"nombres","niveau":"A1"},
+{"id":"a1-nombres-11","de":"zehn","art":"","pl":"","fr":"dix","ex":"Das kostet zehn Euro.","exFr":"Cela coûte dix euros.","theme":"nombres","niveau":"A1"},
+{"id":"a1-nombres-12","de":"elf","art":"","pl":"","fr":"onze","ex":"Um elf Uhr mache ich Pause.","exFr":"À onze heures, je fais une pause.","theme":"nombres","niveau":"A1"},
+{"id":"a1-nombres-13","de":"zwölf","art":"","pl":"","fr":"douze","ex":"Ein Jahr hat zwölf Monate.","exFr":"Une année a douze mois.","theme":"nombres","niveau":"A1"},
+{"id":"a1-nombres-14","de":"zwanzig","art":"","pl":"","fr":"vingt","ex":"Ich bin zwanzig Jahre alt.","exFr":"J'ai vingt ans.","theme":"nombres","niveau":"A1"},
+{"id":"a1-nombres-15","de":"einundzwanzig","art":"","pl":"","fr":"vingt et un","ex":"Der Bus kommt in einundzwanzig Minuten.","exFr":"Le bus arrive dans vingt et une minutes.","theme":"nombres","niveau":"A1"},
+{"id":"a1-nombres-16","de":"dreißig","art":"","pl":"","fr":"trente","ex":"Der Film dauert dreißig Minuten.","exFr":"Le film dure trente minutes.","theme":"nombres","niveau":"A1"},
+{"id":"a1-nombres-17","de":"hundert","art":"","pl":"","fr":"cent","ex":"Hundert Gramm Käse, bitte.","exFr":"Cent grammes de fromage, s'il vous plaît.","theme":"nombres","niveau":"A1"},
+{"id":"a1-nombres-18","de":"tausend","art":"","pl":"","fr":"mille","ex":"Das kostet tausend Euro.","exFr":"Cela coûte mille euros.","theme":"nombres","niveau":"A1"},
+{"id":"a1-nombres-19","de":"viel","art":"","pl":"","fr":"beaucoup","ex":"Ich habe viel Arbeit.","exFr":"J'ai beaucoup de travail.","theme":"nombres","niveau":"A1"},
+{"id":"a1-nombres-20","de":"wenig","art":"","pl":"","fr":"peu","ex":"Er hat wenig Zeit.","exFr":"Il a peu de temps.","theme":"nombres","niveau":"A1"},
+{"id":"a1-nombres-21","de":"halb","art":"","pl":"","fr":"demi ; et demie (l'heure d'avant)","ex":"Es ist halb neun.","exFr":"Il est huit heures et demie.","theme":"nombres","niveau":"A1"},
+{"id":"a1-temps-01","de":"Tag","art":"der","pl":"Tage","fr":"le jour","ex":"Der Tag ist lang.","exFr":"La journée est longue.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-02","de":"Woche","art":"die","pl":"Wochen","fr":"la semaine","ex":"Die Woche hat sieben Tage.","exFr":"La semaine a sept jours.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-03","de":"Monat","art":"der","pl":"Monate","fr":"le mois","ex":"Der Monat Mai ist schön.","exFr":"Le mois de mai est beau.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-04","de":"Jahr","art":"das","pl":"Jahre","fr":"l'année","ex":"Ich lerne ein Jahr Deutsch.","exFr":"J'apprends l'allemand pendant un an.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-05","de":"Uhr","art":"die","pl":"Uhren","fr":"la montre, l'horloge ; l'heure","ex":"Die Uhr ist kaputt.","exFr":"La montre est cassée.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-06","de":"Stunde","art":"die","pl":"Stunden","fr":"l'heure (durée)","ex":"Der Kurs dauert eine Stunde.","exFr":"Le cours dure une heure.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-07","de":"Minute","art":"die","pl":"Minuten","fr":"la minute","ex":"Warten Sie bitte eine Minute.","exFr":"Attendez une minute, s'il vous plaît.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-08","de":"Zeit","art":"die","pl":"Zeiten","fr":"le temps (durée)","ex":"Heute habe ich keine Zeit.","exFr":"Aujourd'hui, je n'ai pas le temps.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-09","de":"Morgen","art":"der","pl":"Morgen","fr":"le matin","ex":"Am Morgen trinke ich Kaffee.","exFr":"Le matin, je bois du café.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-10","de":"Abend","art":"der","pl":"Abende","fr":"le soir","ex":"Am Abend lerne ich Wörter.","exFr":"Le soir, j'apprends des mots.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-11","de":"Montag","art":"der","pl":"Montage","fr":"lundi","ex":"Am Montag arbeite ich.","exFr":"Lundi, je travaille.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-12","de":"Dienstag","art":"der","pl":"Dienstage","fr":"mardi","ex":"Am Dienstag habe ich frei.","exFr":"Mardi, je suis libre.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-13","de":"Mittwoch","art":"der","pl":"Mittwoche","fr":"mercredi","ex":"Der Mittwoch ist gut für mich.","exFr":"Mercredi me convient.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-14","de":"Donnerstag","art":"der","pl":"Donnerstage","fr":"jeudi","ex":"Am Donnerstag kommt meine Schwester.","exFr":"Jeudi, ma sœur vient.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-15","de":"Freitag","art":"der","pl":"Freitage","fr":"vendredi","ex":"Am Freitag lernen wir zusammen.","exFr":"Vendredi, nous apprenons ensemble.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-16","de":"Samstag","art":"der","pl":"Samstage","fr":"samedi","ex":"Am Samstag gehen wir einkaufen.","exFr":"Samedi, nous allons faire des courses.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-17","de":"Sonntag","art":"der","pl":"Sonntage","fr":"dimanche","ex":"Am Sonntag sind die Geschäfte geschlossen.","exFr":"Le dimanche, les magasins sont fermés.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-18","de":"heute","art":"","pl":"","fr":"aujourd'hui","ex":"Heute ist Montag.","exFr":"Aujourd'hui, c'est lundi.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-19","de":"morgen","art":"","pl":"","fr":"demain","ex":"Morgen habe ich einen Termin.","exFr":"Demain, j'ai un rendez-vous.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-20","de":"gestern","art":"","pl":"","fr":"hier","ex":"Gestern war ich müde.","exFr":"Hier, j'étais fatigué.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-21","de":"jetzt","art":"","pl":"","fr":"maintenant","ex":"Ich muss jetzt gehen.","exFr":"Je dois partir maintenant.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-22","de":"später","art":"","pl":"","fr":"plus tard","ex":"Ich komme später.","exFr":"Je viens plus tard.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-23","de":"immer","art":"","pl":"","fr":"toujours","ex":"Sie ist immer pünktlich.","exFr":"Elle est toujours à l'heure.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-24","de":"oft","art":"","pl":"","fr":"souvent","ex":"Wir kochen oft.","exFr":"Nous cuisinons souvent.","theme":"temps","niveau":"A1"},
+{"id":"a1-temps-25","de":"nie","art":"","pl":"","fr":"jamais","ex":"Er trinkt nie Kaffee.","exFr":"Il ne boit jamais de café.","theme":"temps","niveau":"A1"},
+{"id":"a1-maison-01","de":"Haus","art":"das","pl":"Häuser","fr":"la maison","ex":"Das Haus ist groß.","exFr":"La maison est grande.","theme":"maison","niveau":"A1"},
+{"id":"a1-maison-02","de":"Wohnung","art":"die","pl":"Wohnungen","fr":"l'appartement","ex":"Die Wohnung ist hell.","exFr":"L'appartement est lumineux.","theme":"maison","niveau":"A1"},
+{"id":"a1-maison-03","de":"Zimmer","art":"das","pl":"Zimmer","fr":"la pièce, la chambre","ex":"Die Wohnung hat drei Zimmer.","exFr":"L'appartement a trois pièces.","theme":"maison","niveau":"A1"},
+{"id":"a1-maison-04","de":"Küche","art":"die","pl":"Küchen","fr":"la cuisine","ex":"Die Küche ist klein.","exFr":"La cuisine est petite.","theme":"maison","niveau":"A1"},
+{"id":"a1-maison-05","de":"Bad","art":"das","pl":"Bäder","fr":"la salle de bains","ex":"Das Bad ist neu.","exFr":"La salle de bains est neuve.","theme":"maison","niveau":"A1"},
+{"id":"a1-maison-06","de":"Toilette","art":"die","pl":"Toiletten","fr":"les toilettes","ex":"Wo ist die Toilette?","exFr":"Où sont les toilettes ?","theme":"maison","niveau":"A1"},
+{"id":"a1-maison-07","de":"Garten","art":"der","pl":"Gärten","fr":"le jardin","ex":"Der Garten ist schön.","exFr":"Le jardin est beau.","theme":"maison","niveau":"A1"},
+{"id":"a1-maison-08","de":"Tür","art":"die","pl":"Türen","fr":"la porte","ex":"Die Tür ist offen.","exFr":"La porte est ouverte.","theme":"maison","niveau":"A1"},
+{"id":"a1-maison-09","de":"Fenster","art":"das","pl":"Fenster","fr":"la fenêtre","ex":"Bitte öffnen Sie das Fenster.","exFr":"Ouvrez la fenêtre, s'il vous plaît.","theme":"maison","niveau":"A1"},
+{"id":"a1-maison-10","de":"Tisch","art":"der","pl":"Tische","fr":"la table","ex":"Das Buch liegt auf dem Tisch.","exFr":"Le livre est sur la table.","theme":"maison","niveau":"A1"},
+{"id":"a1-maison-11","de":"Stuhl","art":"der","pl":"Stühle","fr":"la chaise","ex":"Der Stuhl ist frei.","exFr":"La chaise est libre.","theme":"maison","niveau":"A1"},
+{"id":"a1-maison-12","de":"Bett","art":"das","pl":"Betten","fr":"le lit","ex":"Das Kind liegt im Bett.","exFr":"L'enfant est au lit.","theme":"maison","niveau":"A1"},
+{"id":"a1-maison-13","de":"Schrank","art":"der","pl":"Schränke","fr":"l'armoire, le placard","ex":"Der Schrank ist voll.","exFr":"L'armoire est pleine.","theme":"maison","niveau":"A1"},
+{"id":"a1-maison-14","de":"Lampe","art":"die","pl":"Lampen","fr":"la lampe","ex":"Die Lampe ist kaputt.","exFr":"La lampe est cassée.","theme":"maison","niveau":"A1"},
+{"id":"a1-maison-15","de":"Kühlschrank","art":"der","pl":"Kühlschränke","fr":"le réfrigérateur","ex":"Die Milch ist im Kühlschrank.","exFr":"Le lait est au réfrigérateur.","theme":"maison","niveau":"A1"},
+{"id":"a1-maison-16","de":"Schlüssel","art":"der","pl":"Schlüssel","fr":"la clé","ex":"Wo ist mein Schlüssel?","exFr":"Où est ma clé ?","theme":"maison","niveau":"A1"},
+{"id":"a1-maison-17","de":"Miete","art":"die","pl":"Mieten","fr":"le loyer","ex":"Die Miete ist hoch.","exFr":"Le loyer est élevé.","theme":"maison","niveau":"A1"},
+{"id":"a1-maison-18","de":"Vermieter","art":"der","pl":"Vermieter","fr":"le propriétaire (qui loue)","ex":"Der Vermieter wohnt im Haus.","exFr":"Le propriétaire habite dans l'immeuble.","theme":"maison","niveau":"A1"},
+{"id":"a1-manger-01","de":"Brot","art":"das","pl":"Brote","fr":"le pain","ex":"Ich esse gern Brot.","exFr":"J'aime manger du pain.","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-02","de":"Brötchen","art":"das","pl":"Brötchen","fr":"le petit pain","ex":"Zwei Brötchen, bitte.","exFr":"Deux petits pains, s'il vous plaît.","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-03","de":"Wasser","art":"das","pl":"","fr":"l'eau","ex":"Ich trinke viel Wasser.","exFr":"Je bois beaucoup d'eau.","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-04","de":"Milch","art":"die","pl":"","fr":"le lait","ex":"Die Milch ist kalt.","exFr":"Le lait est froid.","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-05","de":"Kaffee","art":"der","pl":"","fr":"le café (boisson)","ex":"Der Kaffee ist heiß.","exFr":"Le café est très chaud.","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-06","de":"Tee","art":"der","pl":"Tees","fr":"le thé","ex":"Möchten Sie einen Tee?","exFr":"Voulez-vous un thé ?","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-07","de":"Saft","art":"der","pl":"Säfte","fr":"le jus","ex":"Der Saft ist frisch.","exFr":"Le jus est frais.","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-08","de":"Apfel","art":"der","pl":"Äpfel","fr":"la pomme","ex":"Der Apfel ist rot.","exFr":"La pomme est rouge.","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-09","de":"Obst","art":"das","pl":"","fr":"les fruits","ex":"Obst ist gesund.","exFr":"Les fruits sont bons pour la santé.","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-10","de":"Gemüse","art":"das","pl":"","fr":"les légumes","ex":"Wir kaufen Gemüse auf dem Markt.","exFr":"Nous achetons des légumes au marché.","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-11","de":"Kartoffel","art":"die","pl":"Kartoffeln","fr":"la pomme de terre","ex":"Die Kartoffeln sind billig.","exFr":"Les pommes de terre sont bon marché.","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-12","de":"Tomate","art":"die","pl":"Tomaten","fr":"la tomate","ex":"Ich möchte ein Kilo Tomaten.","exFr":"Je voudrais un kilo de tomates.","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-13","de":"Fleisch","art":"das","pl":"","fr":"la viande","ex":"Er isst kein Fleisch.","exFr":"Il ne mange pas de viande.","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-14","de":"Fisch","art":"der","pl":"Fische","fr":"le poisson","ex":"Am Freitag essen wir Fisch.","exFr":"Le vendredi, nous mangeons du poisson.","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-15","de":"Ei","art":"das","pl":"Eier","fr":"l'œuf","ex":"Ich esse ein Ei zum Frühstück.","exFr":"Je mange un œuf au petit-déjeuner.","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-16","de":"Käse","art":"der","pl":"Käse","fr":"le fromage","ex":"Der Käse kommt aus Frankreich.","exFr":"Le fromage vient de France.","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-17","de":"Reis","art":"der","pl":"","fr":"le riz","ex":"Heute gibt es Reis.","exFr":"Aujourd'hui, il y a du riz.","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-18","de":"Zucker","art":"der","pl":"","fr":"le sucre","ex":"Ohne Zucker, bitte.","exFr":"Sans sucre, s'il vous plaît.","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-19","de":"Salz","art":"das","pl":"","fr":"le sel","ex":"Wo ist das Salz?","exFr":"Où est le sel ?","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-20","de":"Frühstück","art":"das","pl":"","fr":"le petit-déjeuner","ex":"Das Frühstück ist um sieben Uhr.","exFr":"Le petit-déjeuner est à sept heures.","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-21","de":"Mittagessen","art":"das","pl":"Mittagessen","fr":"le déjeuner","ex":"Das Mittagessen ist fertig.","exFr":"Le déjeuner est prêt.","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-22","de":"Hunger","art":"der","pl":"","fr":"la faim","ex":"Ich habe Hunger.","exFr":"J'ai faim.","theme":"manger","niveau":"A1"},
+{"id":"a1-manger-23","de":"Durst","art":"der","pl":"","fr":"la soif","ex":"Das Kind hat Durst.","exFr":"L'enfant a soif.","theme":"manger","niveau":"A1"},
+{"id":"a1-courses-01","de":"Geld","art":"das","pl":"","fr":"l'argent","ex":"Ich habe kein Geld dabei.","exFr":"Je n'ai pas d'argent sur moi.","theme":"courses","niveau":"A1"},
+{"id":"a1-courses-02","de":"Euro","art":"der","pl":"Euros","fr":"l'euro","ex":"Das kostet einen Euro.","exFr":"Cela coûte un euro.","theme":"courses","niveau":"A1"},
+{"id":"a1-courses-03","de":"Preis","art":"der","pl":"Preise","fr":"le prix","ex":"Der Preis ist gut.","exFr":"Le prix est bon.","theme":"courses","niveau":"A1"},
+{"id":"a1-courses-04","de":"Geschäft","art":"das","pl":"Geschäfte","fr":"le magasin","ex":"Das Geschäft ist heute offen.","exFr":"Le magasin est ouvert aujourd'hui.","theme":"courses","niveau":"A1"},
+{"id":"a1-courses-05","de":"Supermarkt","art":"der","pl":"Supermärkte","fr":"le supermarché","ex":"Der Supermarkt ist um die Ecke.","exFr":"Le supermarché est au coin de la rue.","theme":"courses","niveau":"A1"},
+{"id":"a1-courses-06","de":"Bäckerei","art":"die","pl":"Bäckereien","fr":"la boulangerie","ex":"Die Bäckerei öffnet um sechs Uhr.","exFr":"La boulangerie ouvre à six heures.","theme":"courses","niveau":"A1"},
+{"id":"a1-courses-07","de":"Markt","art":"der","pl":"Märkte","fr":"le marché","ex":"Der Markt ist am Samstag.","exFr":"Le marché a lieu le samedi.","theme":"courses","niveau":"A1"},
+{"id":"a1-courses-08","de":"Kasse","art":"die","pl":"Kassen","fr":"la caisse","ex":"Bitte zahlen Sie an der Kasse.","exFr":"Veuillez payer à la caisse.","theme":"courses","niveau":"A1"},
+{"id":"a1-courses-09","de":"Rechnung","art":"die","pl":"Rechnungen","fr":"l'addition, la facture","ex":"Die Rechnung, bitte!","exFr":"L'addition, s'il vous plaît !","theme":"courses","niveau":"A1"},
+{"id":"a1-courses-10","de":"Tasche","art":"die","pl":"Taschen","fr":"le sac ; la poche","ex":"Die Tasche ist schwer.","exFr":"Le sac est lourd.","theme":"courses","niveau":"A1"},
+{"id":"a1-courses-11","de":"Karte","art":"die","pl":"Karten","fr":"la carte","ex":"Kann ich mit Karte zahlen?","exFr":"Puis-je payer par carte ?","theme":"courses","niveau":"A1"},
+{"id":"a1-courses-12","de":"Kleid","art":"das","pl":"Kleider","fr":"la robe","ex":"Das Kleid ist blau.","exFr":"La robe est bleue.","theme":"courses","niveau":"A1"},
+{"id":"a1-courses-13","de":"Hose","art":"die","pl":"Hosen","fr":"le pantalon","ex":"Die Hose ist zu kurz.","exFr":"Le pantalon est trop court.","theme":"courses","niveau":"A1"},
+{"id":"a1-courses-14","de":"Hemd","art":"das","pl":"Hemden","fr":"la chemise","ex":"Das Hemd ist weiß.","exFr":"La chemise est blanche.","theme":"courses","niveau":"A1"},
+{"id":"a1-courses-15","de":"Jacke","art":"die","pl":"Jacken","fr":"la veste","ex":"Ich brauche eine warme Jacke.","exFr":"J'ai besoin d'une veste chaude.","theme":"courses","niveau":"A1"},
+{"id":"a1-courses-16","de":"Schuh","art":"der","pl":"Schuhe","fr":"la chaussure","ex":"Die Schuhe sind neu.","exFr":"Les chaussures sont neuves.","theme":"courses","niveau":"A1"},
+{"id":"a1-courses-17","de":"kaufen","art":"","pl":"","fr":"acheter","ex":"Ich kaufe Obst und Brot.","exFr":"J'achète des fruits et du pain.","theme":"courses","niveau":"A1"},
+{"id":"a1-courses-18","de":"bezahlen","art":"","pl":"","fr":"payer","ex":"Wir möchten bezahlen.","exFr":"Nous voudrions payer.","theme":"courses","niveau":"A1"},
+{"id":"a1-courses-19","de":"kosten","art":"","pl":"","fr":"coûter","ex":"Was kostet das?","exFr":"Combien ça coûte ?","theme":"courses","niveau":"A1"},
+{"id":"a1-courses-20","de":"billig","art":"","pl":"","fr":"bon marché","ex":"Das Brot ist billig.","exFr":"Le pain est bon marché.","theme":"courses","niveau":"A1"},
+{"id":"a1-courses-21","de":"teuer","art":"","pl":"","fr":"cher","ex":"Die Wohnung ist teuer.","exFr":"L'appartement est cher.","theme":"courses","niveau":"A1"},
+{"id":"a1-ville-01","de":"Stadt","art":"die","pl":"Städte","fr":"la ville","ex":"Die Stadt ist alt.","exFr":"La ville est ancienne.","theme":"ville","niveau":"A1"},
+{"id":"a1-ville-02","de":"Straße","art":"die","pl":"Straßen","fr":"la rue","ex":"Die Straße ist ruhig.","exFr":"La rue est calme.","theme":"ville","niveau":"A1"},
+{"id":"a1-ville-03","de":"Bahnhof","art":"der","pl":"Bahnhöfe","fr":"la gare","ex":"Der Bahnhof ist nicht weit.","exFr":"La gare n'est pas loin.","theme":"ville","niveau":"A1"},
+{"id":"a1-ville-04","de":"Zug","art":"der","pl":"Züge","fr":"le train","ex":"Der Zug kommt um zehn Uhr.","exFr":"Le train arrive à dix heures.","theme":"ville","niveau":"A1"},
+{"id":"a1-ville-05","de":"Bus","art":"der","pl":"Busse","fr":"le bus","ex":"Ich fahre mit dem Bus.","exFr":"Je prends le bus.","theme":"ville","niveau":"A1"},
+{"id":"a1-ville-06","de":"Auto","art":"das","pl":"Autos","fr":"la voiture","ex":"Das Auto ist rot.","exFr":"La voiture est rouge.","theme":"ville","niveau":"A1"},
+{"id":"a1-ville-07","de":"Fahrrad","art":"das","pl":"Fahrräder","fr":"le vélo","ex":"Sie fährt mit dem Fahrrad.","exFr":"Elle se déplace à vélo.","theme":"ville","niveau":"A1"},
+{"id":"a1-ville-08","de":"Fahrkarte","art":"die","pl":"Fahrkarten","fr":"le billet, le ticket de transport","ex":"Eine Fahrkarte nach Köln, bitte.","exFr":"Un billet pour Cologne, s'il vous plaît.","theme":"ville","niveau":"A1"},
+{"id":"a1-ville-09","de":"Haltestelle","art":"die","pl":"Haltestellen","fr":"l'arrêt (de bus, de tram)","ex":"Wo ist die Haltestelle?","exFr":"Où est l'arrêt ?","theme":"ville","niveau":"A1"},
+{"id":"a1-ville-10","de":"Flughafen","art":"der","pl":"Flughäfen","fr":"l'aéroport","ex":"Der Flughafen ist groß.","exFr":"L'aéroport est grand.","theme":"ville","niveau":"A1"},
+{"id":"a1-ville-11","de":"Koffer","art":"der","pl":"Koffer","fr":"la valise","ex":"Mein Koffer ist schwer.","exFr":"Ma valise est lourde.","theme":"ville","niveau":"A1"},
+{"id":"a1-ville-12","de":"Bank","art":"die","pl":"Banken","fr":"la banque","ex":"Die Bank schließt um vier Uhr.","exFr":"La banque ferme à quatre heures.","theme":"ville","niveau":"A1"},
+{"id":"a1-ville-13","de":"Post","art":"die","pl":"","fr":"la poste ; le courrier","ex":"Die Post ist neben der Bank.","exFr":"La poste est à côté de la banque.","theme":"ville","niveau":"A1"},
+{"id":"a1-ville-14","de":"Amt","art":"das","pl":"Ämter","fr":"l'administration, le bureau public","ex":"Das Amt ist am Freitag geschlossen.","exFr":"L'administration est fermée le vendredi.","theme":"ville","niveau":"A1"},
+{"id":"a1-ville-15","de":"Hotel","art":"das","pl":"Hotels","fr":"l'hôtel","ex":"Das Hotel liegt im Zentrum.","exFr":"L'hôtel est au centre.","theme":"ville","niveau":"A1"},
+{"id":"a1-ville-16","de":"links","art":"","pl":"","fr":"à gauche","ex":"Gehen Sie hier links.","exFr":"Allez à gauche ici.","theme":"ville","niveau":"A1"},
+{"id":"a1-ville-17","de":"rechts","art":"","pl":"","fr":"à droite","ex":"Die Apotheke ist rechts.","exFr":"La pharmacie est à droite.","theme":"ville","niveau":"A1"},
+{"id":"a1-ville-18","de":"geradeaus","art":"","pl":"","fr":"tout droit","ex":"Gehen Sie immer geradeaus.","exFr":"Allez toujours tout droit.","theme":"ville","niveau":"A1"},
+{"id":"a1-ville-19","de":"hier","art":"","pl":"","fr":"ici","ex":"Ich wohne hier.","exFr":"J'habite ici.","theme":"ville","niveau":"A1"},
+{"id":"a1-ville-20","de":"dort","art":"","pl":"","fr":"là-bas","ex":"Dort ist der Eingang.","exFr":"L'entrée est là-bas.","theme":"ville","niveau":"A1"},
+{"id":"a1-travail-01","de":"Arbeit","art":"die","pl":"Arbeiten","fr":"le travail","ex":"Die Arbeit macht Spaß.","exFr":"Le travail est agréable.","theme":"travail","niveau":"A1"},
+{"id":"a1-travail-02","de":"Kollege","art":"der","pl":"Kollegen","fr":"le collègue","ex":"Mein Kollege hilft mir.","exFr":"Mon collègue m'aide.","theme":"travail","niveau":"A1"},
+{"id":"a1-travail-03","de":"Kollegin","art":"die","pl":"Kolleginnen","fr":"la collègue","ex":"Meine Kollegin ist heute krank.","exFr":"Ma collègue est malade aujourd'hui.","theme":"travail","niveau":"A1"},
+{"id":"a1-travail-04","de":"Chef","art":"der","pl":"Chefs","fr":"le chef, le patron","ex":"Der Chef ist im Büro.","exFr":"Le chef est au bureau.","theme":"travail","niveau":"A1"},
+{"id":"a1-travail-05","de":"Büro","art":"das","pl":"Büros","fr":"le bureau (lieu)","ex":"Das Büro ist im ersten Stock.","exFr":"Le bureau est au premier étage.","theme":"travail","niveau":"A1"},
+{"id":"a1-travail-06","de":"Pause","art":"die","pl":"Pausen","fr":"la pause","ex":"Wir machen jetzt eine Pause.","exFr":"Nous faisons une pause maintenant.","theme":"travail","niveau":"A1"},
+{"id":"a1-travail-07","de":"Termin","art":"der","pl":"Termine","fr":"le rendez-vous","ex":"Ich habe um neun Uhr einen Termin.","exFr":"J'ai un rendez-vous à neuf heures.","theme":"travail","niveau":"A1"},
+{"id":"a1-travail-08","de":"Computer","art":"der","pl":"Computer","fr":"l'ordinateur","ex":"Der Computer ist langsam.","exFr":"L'ordinateur est lent.","theme":"travail","niveau":"A1"},
+{"id":"a1-travail-09","de":"Handy","art":"das","pl":"Handys","fr":"le téléphone portable","ex":"Mein Handy ist leer.","exFr":"Mon portable est déchargé.","theme":"travail","niveau":"A1"},
+{"id":"a1-travail-10","de":"E-Mail","art":"die","pl":"E-Mails","fr":"l'e-mail","ex":"Ich schreibe eine E-Mail.","exFr":"J'écris un e-mail.","theme":"travail","niveau":"A1"},
+{"id":"a1-travail-11","de":"Brief","art":"der","pl":"Briefe","fr":"la lettre (courrier)","ex":"Der Brief kommt vom Amt.","exFr":"La lettre vient de l'administration.","theme":"travail","niveau":"A1"},
+{"id":"a1-travail-12","de":"Schule","art":"die","pl":"Schulen","fr":"l'école","ex":"Die Schule beginnt um acht Uhr.","exFr":"L'école commence à huit heures.","theme":"travail","niveau":"A1"},
+{"id":"a1-travail-13","de":"Kurs","art":"der","pl":"Kurse","fr":"le cours","ex":"Der Kurs ist am Abend.","exFr":"Le cours a lieu le soir.","theme":"travail","niveau":"A1"},
+{"id":"a1-travail-14","de":"Lehrer","art":"der","pl":"Lehrer","fr":"le professeur (homme)","ex":"Der Lehrer spricht langsam.","exFr":"Le professeur parle lentement.","theme":"travail","niveau":"A1"},
+{"id":"a1-travail-15","de":"Lehrerin","art":"die","pl":"Lehrerinnen","fr":"la professeure","ex":"Die Lehrerin erklärt das Wort.","exFr":"La professeure explique le mot.","theme":"travail","niveau":"A1"},
+{"id":"a1-travail-16","de":"Buch","art":"das","pl":"Bücher","fr":"le livre","ex":"Das Buch ist interessant.","exFr":"Le livre est intéressant.","theme":"travail","niveau":"A1"},
+{"id":"a1-travail-17","de":"Wort","art":"das","pl":"Wörter","fr":"le mot","ex":"Ich verstehe das Wort nicht.","exFr":"Je ne comprends pas le mot.","theme":"travail","niveau":"A1"},
+{"id":"a1-travail-18","de":"Frage","art":"die","pl":"Fragen","fr":"la question","ex":"Ich habe eine Frage.","exFr":"J'ai une question.","theme":"travail","niveau":"A1"},
+{"id":"a1-travail-19","de":"Antwort","art":"die","pl":"Antworten","fr":"la réponse","ex":"Die Antwort ist richtig.","exFr":"La réponse est juste.","theme":"travail","niveau":"A1"},
+{"id":"a1-travail-20","de":"Prüfung","art":"die","pl":"Prüfungen","fr":"l'examen","ex":"Die Prüfung ist im Juni.","exFr":"L'examen est en juin.","theme":"travail","niveau":"A1"},
+{"id":"a1-travail-21","de":"Fehler","art":"der","pl":"Fehler","fr":"la faute, l'erreur","ex":"Der Satz hat einen Fehler.","exFr":"La phrase a une faute.","theme":"travail","niveau":"A1"},
+{"id":"a1-corps-01","de":"Kopf","art":"der","pl":"Köpfe","fr":"la tête","ex":"Mein Kopf tut weh.","exFr":"J'ai mal à la tête.","theme":"corps","niveau":"A1"},
+{"id":"a1-corps-02","de":"Auge","art":"das","pl":"Augen","fr":"l'œil","ex":"Meine Augen sind müde.","exFr":"Mes yeux sont fatigués.","theme":"corps","niveau":"A1"},
+{"id":"a1-corps-03","de":"Ohr","art":"das","pl":"Ohren","fr":"l'oreille","ex":"Das Ohr tut weh.","exFr":"L'oreille fait mal.","theme":"corps","niveau":"A1"},
+{"id":"a1-corps-04","de":"Mund","art":"der","pl":"Münder","fr":"la bouche","ex":"Öffnen Sie bitte den Mund.","exFr":"Ouvrez la bouche, s'il vous plaît.","theme":"corps","niveau":"A1"},
+{"id":"a1-corps-05","de":"Zahn","art":"der","pl":"Zähne","fr":"la dent","ex":"Der Zahn tut weh.","exFr":"La dent fait mal.","theme":"corps","niveau":"A1"},
+{"id":"a1-corps-06","de":"Hals","art":"der","pl":"Hälse","fr":"le cou ; la gorge","ex":"Mein Hals ist rot.","exFr":"Ma gorge est rouge.","theme":"corps","niveau":"A1"},
+{"id":"a1-corps-07","de":"Rücken","art":"der","pl":"Rücken","fr":"le dos","ex":"Mein Rücken tut weh.","exFr":"J'ai mal au dos.","theme":"corps","niveau":"A1"},
+{"id":"a1-corps-08","de":"Bauch","art":"der","pl":"Bäuche","fr":"le ventre","ex":"Dem Kind tut der Bauch weh.","exFr":"L'enfant a mal au ventre.","theme":"corps","niveau":"A1"},
+{"id":"a1-corps-09","de":"Arm","art":"der","pl":"Arme","fr":"le bras","ex":"Der Arm ist gebrochen.","exFr":"Le bras est cassé.","theme":"corps","niveau":"A1"},
+{"id":"a1-corps-10","de":"Hand","art":"die","pl":"Hände","fr":"la main","ex":"Waschen Sie bitte die Hände.","exFr":"Lavez-vous les mains, s'il vous plaît.","theme":"corps","niveau":"A1"},
+{"id":"a1-corps-11","de":"Bein","art":"das","pl":"Beine","fr":"la jambe","ex":"Mein Bein tut weh.","exFr":"J'ai mal à la jambe.","theme":"corps","niveau":"A1"},
+{"id":"a1-corps-12","de":"Fuß","art":"der","pl":"Füße","fr":"le pied","ex":"Ich gehe zu Fuß.","exFr":"Je vais à pied.","theme":"corps","niveau":"A1"},
+{"id":"a1-corps-13","de":"Arzt","art":"der","pl":"Ärzte","fr":"le médecin (homme)","ex":"Der Arzt kommt gleich.","exFr":"Le médecin arrive tout de suite.","theme":"corps","niveau":"A1"},
+{"id":"a1-corps-14","de":"Ärztin","art":"die","pl":"Ärztinnen","fr":"la médecin","ex":"Die Ärztin hat heute keine Termine.","exFr":"La médecin n'a pas de rendez-vous aujourd'hui.","theme":"corps","niveau":"A1"},
+{"id":"a1-corps-15","de":"Krankenhaus","art":"das","pl":"Krankenhäuser","fr":"l'hôpital","ex":"Das Krankenhaus ist in der Nähe.","exFr":"L'hôpital est à proximité.","theme":"corps","niveau":"A1"},
+{"id":"a1-corps-16","de":"Fieber","art":"das","pl":"","fr":"la fièvre","ex":"Das Kind hat Fieber.","exFr":"L'enfant a de la fièvre.","theme":"corps","niveau":"A1"},
+{"id":"a1-corps-17","de":"Husten","art":"der","pl":"","fr":"la toux","ex":"Ich habe seit drei Tagen Husten.","exFr":"Je tousse depuis trois jours.","theme":"corps","niveau":"A1"},
+{"id":"a1-corps-18","de":"Kopfschmerzen","art":"die","pl":"","pluriel_seul":true,"fr":"le mal de tête","ex":"Ich habe Kopfschmerzen.","exFr":"J'ai mal à la tête.","theme":"corps","niveau":"A1"},
+{"id":"a1-corps-19","de":"krank","art":"","pl":"","fr":"malade","ex":"Er ist krank und bleibt zu Hause.","exFr":"Il est malade et reste à la maison.","theme":"corps","niveau":"A1"},
+{"id":"a1-corps-20","de":"gesund","art":"","pl":"","fr":"en bonne santé ; sain","ex":"Das Baby ist gesund.","exFr":"Le bébé est en bonne santé.","theme":"corps","niveau":"A1"},
+{"id":"a1-corps-21","de":"müde","art":"","pl":"","fr":"fatigué","ex":"Am Abend bin ich müde.","exFr":"Le soir, je suis fatigué.","theme":"corps","niveau":"A1"},
+{"id":"a1-apotheke-01","de":"Apotheke","art":"die","pl":"Apotheken","fr":"la pharmacie","ex":"Die Apotheke ist heute offen.","exFr":"La pharmacie est ouverte aujourd'hui.","theme":"apotheke","niveau":"A1"},
+{"id":"a1-apotheke-02","de":"Apotheker","art":"der","pl":"Apotheker","fr":"le pharmacien","ex":"Der Apotheker hilft dem Patienten.","exFr":"Le pharmacien aide le patient.","theme":"apotheke","niveau":"A1"},
+{"id":"a1-apotheke-03","de":"Apothekerin","art":"die","pl":"Apothekerinnen","fr":"la pharmacienne","ex":"Ich bin Apothekerin.","exFr":"Je suis pharmacienne.","theme":"apotheke","niveau":"A1"},
+{"id":"a1-apotheke-04","de":"Medikament","art":"das","pl":"Medikamente","fr":"le médicament","ex":"Das Medikament ist neu.","exFr":"Le médicament est nouveau.","theme":"apotheke","niveau":"A1"},
+{"id":"a1-apotheke-05","de":"Tablette","art":"die","pl":"Tabletten","fr":"le comprimé","ex":"Nehmen Sie eine Tablette am Morgen.","exFr":"Prenez un comprimé le matin.","theme":"apotheke","niveau":"A1"},
+{"id":"a1-apotheke-06","de":"Rezept","art":"das","pl":"Rezepte","fr":"l'ordonnance ; la recette","ex":"Haben Sie ein Rezept?","exFr":"Avez-vous une ordonnance ?","theme":"apotheke","niveau":"A1"},
+{"id":"a1-apotheke-07","de":"Salbe","art":"die","pl":"Salben","fr":"la pommade","ex":"Die Salbe ist für die Hand.","exFr":"La pommade est pour la main.","theme":"apotheke","niveau":"A1"},
+{"id":"a1-apotheke-08","de":"Patient","art":"der","pl":"Patienten","fr":"le patient","ex":"Der Patient wartet hier.","exFr":"Le patient attend ici.","theme":"apotheke","niveau":"A1"},
+{"id":"a1-apotheke-09","de":"Patientin","art":"die","pl":"Patientinnen","fr":"la patiente","ex":"Die Patientin hat eine Allergie.","exFr":"La patiente a une allergie.","theme":"apotheke","niveau":"A1"},
+{"id":"a1-apotheke-10","de":"Allergie","art":"die","pl":"Allergien","fr":"l'allergie","ex":"Haben Sie Allergien?","exFr":"Avez-vous des allergies ?","theme":"apotheke","niveau":"A1"},
+{"id":"a1-apotheke-11","de":"Labor","art":"das","pl":"Labore","fr":"le laboratoire","ex":"Ich arbeite im Labor.","exFr":"Je travaille au laboratoire.","theme":"apotheke","niveau":"A1"},
+{"id":"a1-apotheke-12","de":"Probe","art":"die","pl":"Proben","fr":"l'échantillon, le prélèvement","ex":"Die Probe ist im Labor.","exFr":"L'échantillon est au laboratoire.","theme":"apotheke","niveau":"A1"},
+{"id":"a1-apotheke-13","de":"Blut","art":"das","pl":"","fr":"le sang","ex":"Das Blut ist rot.","exFr":"Le sang est rouge.","theme":"apotheke","niveau":"A1"},
+{"id":"a1-apotheke-14","de":"Bakterium","art":"das","pl":"Bakterien","fr":"la bactérie","ex":"Bakterien sind sehr klein.","exFr":"Les bactéries sont très petites.","theme":"apotheke","niveau":"A1"},
+{"id":"a1-apotheke-15","de":"Ergebnis","art":"das","pl":"Ergebnisse","fr":"le résultat","ex":"Das Ergebnis kommt morgen.","exFr":"Le résultat arrive demain.","theme":"apotheke","niveau":"A1"},
+{"id":"a1-verbes-01","de":"sein","art":"","pl":"","fr":"être","ex":"Ich bin in der Küche.","exFr":"Je suis dans la cuisine.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-02","de":"haben","art":"","pl":"","fr":"avoir","ex":"Wir haben heute frei.","exFr":"Nous sommes libres aujourd'hui.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-03","de":"heißen","art":"","pl":"","fr":"s'appeler","ex":"Wie heißen Sie?","exFr":"Comment vous appelez-vous ?","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-04","de":"kommen","art":"","pl":"","fr":"venir","ex":"Woher kommst du?","exFr":"D'où viens-tu ?","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-05","de":"gehen","art":"","pl":"","fr":"aller (à pied) ; partir","ex":"Wir gehen nach Hause.","exFr":"Nous rentrons à la maison.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-06","de":"fahren","art":"","pl":"","fr":"aller (en véhicule) ; conduire","ex":"Er fährt nach Berlin.","exFr":"Il va à Berlin.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-07","de":"wohnen","art":"","pl":"","fr":"habiter","ex":"Ich wohne in Algier.","exFr":"J'habite à Alger.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-08","de":"arbeiten","art":"","pl":"","fr":"travailler","ex":"Sie arbeitet im Krankenhaus.","exFr":"Elle travaille à l'hôpital.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-09","de":"lernen","art":"","pl":"","fr":"apprendre","ex":"Wir lernen jeden Tag.","exFr":"Nous apprenons tous les jours.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-10","de":"sprechen","art":"","pl":"","fr":"parler","ex":"Sprechen Sie Französisch?","exFr":"Parlez-vous français ?","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-11","de":"verstehen","art":"","pl":"","fr":"comprendre","ex":"Ich verstehe Sie nicht.","exFr":"Je ne vous comprends pas.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-12","de":"hören","art":"","pl":"","fr":"entendre ; écouter","ex":"Ich höre gern Musik.","exFr":"J'aime écouter de la musique.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-13","de":"lesen","art":"","pl":"","fr":"lire","ex":"Er liest die Zeitung.","exFr":"Il lit le journal.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-14","de":"schreiben","art":"","pl":"","fr":"écrire","ex":"Bitte schreiben Sie Ihren Namen.","exFr":"Écrivez votre nom, s'il vous plaît.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-15","de":"sagen","art":"","pl":"","fr":"dire","ex":"Was sagt der Arzt?","exFr":"Que dit le médecin ?","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-16","de":"fragen","art":"","pl":"","fr":"demander, poser une question","ex":"Ich frage die Lehrerin.","exFr":"Je demande à la professeure.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-17","de":"wissen","art":"","pl":"","fr":"savoir","ex":"Ich weiß es nicht.","exFr":"Je ne sais pas.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-18","de":"essen","art":"","pl":"","fr":"manger","ex":"Wir essen um zwölf Uhr.","exFr":"Nous mangeons à midi.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-19","de":"trinken","art":"","pl":"","fr":"boire","ex":"Was möchten Sie trinken?","exFr":"Que voulez-vous boire ?","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-20","de":"schlafen","art":"","pl":"","fr":"dormir","ex":"Das Baby schläft.","exFr":"Le bébé dort.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-21","de":"nehmen","art":"","pl":"","fr":"prendre","ex":"Ich nehme den Bus.","exFr":"Je prends le bus.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-22","de":"geben","art":"","pl":"","fr":"donner","ex":"Geben Sie mir bitte die Karte.","exFr":"Donnez-moi la carte, s'il vous plaît.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-23","de":"brauchen","art":"","pl":"","fr":"avoir besoin de","ex":"Ich brauche Hilfe.","exFr":"J'ai besoin d'aide.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-24","de":"suchen","art":"","pl":"","fr":"chercher","ex":"Wir suchen eine Wohnung.","exFr":"Nous cherchons un appartement.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-25","de":"finden","art":"","pl":"","fr":"trouver","ex":"Ich finde den Schlüssel nicht.","exFr":"Je ne trouve pas la clé.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-26","de":"machen","art":"","pl":"","fr":"faire","ex":"Was machst du heute?","exFr":"Que fais-tu aujourd'hui ?","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-27","de":"helfen","art":"","pl":"","fr":"aider","ex":"Können Sie mir helfen?","exFr":"Pouvez-vous m'aider ?","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-28","de":"warten","art":"","pl":"","fr":"attendre","ex":"Ich warte auf den Zug.","exFr":"J'attends le train.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-29","de":"kochen","art":"","pl":"","fr":"cuisiner ; bouillir","ex":"Mein Mann kocht heute.","exFr":"Mon mari cuisine aujourd'hui.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-30","de":"aufstehen","art":"","pl":"","fr":"se lever","ex":"Ich stehe um sechs Uhr auf.","exFr":"Je me lève à six heures.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-31","de":"anrufen","art":"","pl":"","fr":"appeler (au téléphone)","ex":"Ich rufe dich morgen an.","exFr":"Je t'appelle demain.","theme":"verbes","niveau":"A1"},
+{"id":"a1-verbes-32","de":"einkaufen","art":"","pl":"","fr":"faire les courses","ex":"Wir kaufen am Freitag ein.","exFr":"Nous faisons les courses le vendredi.","theme":"verbes","niveau":"A1"},
+{"id":"a1-qualites-01","de":"groß","art":"","pl":"","fr":"grand","ex":"Der Garten ist groß.","exFr":"Le jardin est grand.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-02","de":"klein","art":"","pl":"","fr":"petit","ex":"Das Zimmer ist klein.","exFr":"La pièce est petite.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-03","de":"gut","art":"","pl":"","fr":"bon ; bien","ex":"Das Essen ist gut.","exFr":"Le repas est bon.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-04","de":"schlecht","art":"","pl":"","fr":"mauvais ; mal","ex":"Das Wetter ist schlecht.","exFr":"Le temps est mauvais.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-05","de":"neu","art":"","pl":"","fr":"nouveau, neuf","ex":"Mein Computer ist neu.","exFr":"Mon ordinateur est neuf.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-06","de":"alt","art":"","pl":"","fr":"vieux, ancien","ex":"Wie alt sind Sie?","exFr":"Quel âge avez-vous ?","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-07","de":"jung","art":"","pl":"","fr":"jeune","ex":"Der Arzt ist jung.","exFr":"Le médecin est jeune.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-08","de":"schön","art":"","pl":"","fr":"beau","ex":"Die Stadt ist schön.","exFr":"La ville est belle.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-09","de":"warm","art":"","pl":"","fr":"chaud","ex":"Heute ist es warm.","exFr":"Aujourd'hui, il fait chaud.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-10","de":"kalt","art":"","pl":"","fr":"froid","ex":"Im Winter ist es kalt.","exFr":"En hiver, il fait froid.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-11","de":"schnell","art":"","pl":"","fr":"rapide ; vite","ex":"Der Zug ist schnell.","exFr":"Le train est rapide.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-12","de":"langsam","art":"","pl":"","fr":"lent ; lentement","ex":"Bitte sprechen Sie langsam.","exFr":"Parlez lentement, s'il vous plaît.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-13","de":"einfach","art":"","pl":"","fr":"simple, facile","ex":"Die Frage ist einfach.","exFr":"La question est facile.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-14","de":"schwer","art":"","pl":"","fr":"difficile ; lourd","ex":"Die Prüfung ist schwer.","exFr":"L'examen est difficile.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-15","de":"richtig","art":"","pl":"","fr":"juste, correct","ex":"Das ist richtig.","exFr":"C'est juste.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-16","de":"falsch","art":"","pl":"","fr":"faux","ex":"Die Adresse ist falsch.","exFr":"L'adresse est fausse.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-17","de":"offen","art":"","pl":"","fr":"ouvert","ex":"Das Fenster ist offen.","exFr":"La fenêtre est ouverte.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-18","de":"geschlossen","art":"","pl":"","fr":"fermé","ex":"Das Büro ist heute geschlossen.","exFr":"Le bureau est fermé aujourd'hui.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-19","de":"frei","art":"","pl":"","fr":"libre","ex":"Ist der Platz hier frei?","exFr":"Cette place est-elle libre ?","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-20","de":"wichtig","art":"","pl":"","fr":"important","ex":"Der Termin ist wichtig.","exFr":"Le rendez-vous est important.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-21","de":"rot","art":"","pl":"","fr":"rouge","ex":"Die Tomate ist rot.","exFr":"La tomate est rouge.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-22","de":"blau","art":"","pl":"","fr":"bleu","ex":"Das Auto ist blau.","exFr":"La voiture est bleue.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-23","de":"grün","art":"","pl":"","fr":"vert","ex":"Der Apfel ist grün.","exFr":"La pomme est verte.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-24","de":"weiß","art":"","pl":"","fr":"blanc","ex":"Die Tablette ist weiß.","exFr":"Le comprimé est blanc.","theme":"qualites","niveau":"A1"},
+{"id":"a1-qualites-25","de":"schwarz","art":"","pl":"","fr":"noir","ex":"Ich trinke Kaffee schwarz.","exFr":"Je bois le café noir.","theme":"qualites","niveau":"A1"},
+{"id":"a1-petits-01","de":"und","art":"","pl":"","fr":"et","ex":"Mein Mann und ich lernen Deutsch.","exFr":"Mon mari et moi apprenons l'allemand.","theme":"petits","niveau":"A1"},
+{"id":"a1-petits-02","de":"oder","art":"","pl":"","fr":"ou","ex":"Tee oder Kaffee?","exFr":"Thé ou café ?","theme":"petits","niveau":"A1"},
+{"id":"a1-petits-03","de":"aber","art":"","pl":"","fr":"mais","ex":"Die Wohnung ist klein, aber schön.","exFr":"L'appartement est petit, mais beau.","theme":"petits","niveau":"A1"},
+{"id":"a1-petits-04","de":"auch","art":"","pl":"","fr":"aussi","ex":"Ich komme auch.","exFr":"Je viens aussi.","theme":"petits","niveau":"A1"},
+{"id":"a1-petits-05","de":"nicht","art":"","pl":"","fr":"ne … pas","ex":"Ich arbeite heute nicht.","exFr":"Je ne travaille pas aujourd'hui.","theme":"petits","niveau":"A1"},
+{"id":"a1-petits-06","de":"sehr","art":"","pl":"","fr":"très","ex":"Das ist sehr gut.","exFr":"C'est très bien.","theme":"petits","niveau":"A1"},
+{"id":"a1-petits-07","de":"mit","art":"","pl":"","fr":"avec","ex":"Ich wohne mit meinem Mann.","exFr":"J'habite avec mon mari.","theme":"petits","niveau":"A1"},
+{"id":"a1-petits-08","de":"ohne","art":"","pl":"","fr":"sans","ex":"Einen Tee ohne Milch, bitte.","exFr":"Un thé sans lait, s'il vous plaît.","theme":"petits","niveau":"A1"},
+{"id":"a1-petits-09","de":"für","art":"","pl":"","fr":"pour","ex":"Das ist für dich.","exFr":"C'est pour toi.","theme":"petits","niveau":"A1"},
+{"id":"a1-petits-10","de":"wer","art":"","pl":"","fr":"qui","ex":"Wer ist das?","exFr":"Qui est-ce ?","theme":"petits","niveau":"A1"},
+{"id":"a1-petits-11","de":"was","art":"","pl":"","fr":"que, quoi","ex":"Was ist das?","exFr":"Qu'est-ce que c'est ?","theme":"petits","niveau":"A1"},
+{"id":"a1-petits-12","de":"wo","art":"","pl":"","fr":"où (endroit)","ex":"Wo wohnen Sie?","exFr":"Où habitez-vous ?","theme":"petits","niveau":"A1"},
+{"id":"a1-petits-13","de":"woher","art":"","pl":"","fr":"d'où","ex":"Woher kommen Sie?","exFr":"D'où venez-vous ?","theme":"petits","niveau":"A1"},
+{"id":"a1-petits-14","de":"wohin","art":"","pl":"","fr":"où (direction)","ex":"Wohin fährt der Bus?","exFr":"Où va le bus ?","theme":"petits","niveau":"A1"},
+{"id":"a1-petits-15","de":"wann","art":"","pl":"","fr":"quand","ex":"Wann beginnt der Kurs?","exFr":"Quand commence le cours ?","theme":"petits","niveau":"A1"},
+{"id":"a1-petits-16","de":"warum","art":"","pl":"","fr":"pourquoi","ex":"Warum lernst du Deutsch?","exFr":"Pourquoi apprends-tu l'allemand ?","theme":"petits","niveau":"A1"},
+{"id":"a1-petits-17","de":"wie","art":"","pl":"","fr":"comment","ex":"Wie schreibt man das?","exFr":"Comment écrit-on cela ?","theme":"petits","niveau":"A1"},
+{"id":"a1-petits-18","de":"wie viel","art":"","pl":"","fr":"combien (quantité)","ex":"Wie viel Wasser trinkst du?","exFr":"Combien d'eau bois-tu ?","theme":"petits","niveau":"A1"}
+]
+</script>
+
+<script>
+'use strict';
+/* ───────── Outils ───────── */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jour=(d=new Date())=>Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5); // numéro du jour local
+const nb=(n,s,p)=>n+' '+(n>1?(p||s+'s'):s);
+const duree=s=>!s?'0 min':s<60?'moins d’1 min':s<3600?Math.round(s/60)+' min':Math.floor(s/3600)+' h '+String(Math.round(s%3600/60)).padStart(2,'0');
+const melange=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let ditT;function dit(t){$('#dit').textContent=t;clearTimeout(ditT);ditT=setTimeout(()=>$('#dit').textContent='',5000)}
+
+/* ───────── Contenu et vérification ───────── */
+function verifie(liste,themes,connus=new Set()){
+  const ok=[],err=[];
+  if(!Array.isArray(liste))return{ok,err:['Le contenu doit être une liste de mots entre crochets [ ].']};
+  liste.forEach((m,i)=>{
+    const nom=`Mot ${i+1}${m&&m.de?' ('+m.de+')':''}`,e=[];
+    if(!m||typeof m!=='object')e.push('ce n’est pas un mot');
+    else{
+      for(const k of['id','de','fr','ex','exFr'])if(typeof m[k]!=='string'||!m[k].trim())e.push(`« ${k} » manque`);
+      if(!['','der','die','das'].includes(m.art))e.push('« art » doit être der, die, das ou vide');
+      if(typeof m.pl!=='string')e.push('« pl » manque (mettez "" s’il n’y a pas de pluriel)');
+      if(!themes.some(t=>t.id===m.theme))e.push(`thème inconnu : ${m.theme}`);
+      if(connus.has(m.id))e.push(`« id » déjà utilisé : ${m.id}`);
+    }
+    if(e.length)err.push(nom+' : '+e.join(', '));else{connus.add(m.id);ok.push(m)}
+  });
+  return{ok,err};
+}
+let THEMES=[],MOTS=[],ERREURS=[];
+function chargeContenu(){
+  ERREURS=[];MOTS=[];
+  try{THEMES=JSON.parse($('#themes').textContent)}catch(e){ERREURS.push('La liste des thèmes est illisible : '+e.message)}
+  try{const r=verifie(JSON.parse($('#mots').textContent),THEMES);MOTS=r.ok;ERREURS.push(...r.err)}
+  catch(e){ERREURS.push('La liste des mots est illisible (virgule ou guillemet en trop ?) : '+e.message)}
+  const r=verifie(D.ajouts,THEMES,new Set(MOTS.map(m=>m.id)));MOTS=MOTS.concat(r.ok);ERREURS.push(...r.err);
+}
+
+/* ───────── Données ───────── */
+const CLE='deutsch.v1';
+const neufProfil=(nom,but)=>({nom,but,cartes:{},jours:{},hebdo:180,duree:30,maj:0});
+const neuf=()=>({v:1,actif:null,profils:{elle:neufProfil('','B1, puis C1'),lui:neufProfil('','B2, puis C1')},ajouts:[],reglages:{mode:'sombre',voix:'',vitesse:1},exporte:0});
+const ROLE={elle:'Pharmacienne, microbiologie',lui:'Pharmacien d’officine'};
+let D,panne='';
+function charge(){
+  D=neuf();
+  try{const t=localStorage.getItem(CLE);if(t)D={...D,...JSON.parse(t)}}
+  catch(e){panne='Vos données n’ont pas pu être lues. Importez votre dernière sauvegarde.';try{const t=localStorage.getItem(CLE);if(t)localStorage.setItem(CLE+'.illisible',t)}catch(_){}}
+}
+function garde(touche=true){
+  if(touche&&D.actif)P().maj=Date.now();
+  try{localStorage.setItem(CLE,JSON.stringify(D));panne=''}
+  catch(e){panne='L’enregistrement ne fonctionne pas (navigation privée ou stockage plein). Exportez vos données maintenant.';dit(panne)}
+}
+const P=()=>D.profils[D.actif];
+const nomDe=id=>D.profils[id].nom||ROLE[id];
+function auJour(p=P(),j=jour()){return p.jours[j]||(p.jours[j]={sec:0,rev:0,neufs:0,seances:0})}
+
+/* ───────── Répétition espacée (SM-2) ───────── */
+// q : 1 Encore, 3 Difficile, 4 Bien, 5 Facile
+function sm2(c,q,auj){
+  c={ef:2.5,rep:0,int:0,oublis:0,...c};
+  if(q<3){c.oublis+=c.rep>0?1:0;c.rep=0;c.int=1}
+  else{c.rep++;c.int=c.rep===1?1:c.rep===2?6:Math.round(c.int*c.ef)}
+  c.ef=Math.max(1.3,c.ef+0.1-(5-q)*(0.08+(5-q)*0.02));
+  c.du=auj+c.int;return c;
+}
+// Nombre de révisions, mots nouveaux et phrases selon le temps choisi.
+const DOSES={15:{rev:25,neufs:5,oral:4},30:{rev:50,neufs:10,oral:6},45:{rev:80,neufs:14,oral:8},60:{rev:110,neufs:18,oral:10}};
+function composer(p,min,mots,auj){
+  const dose=DOSES[min],du=mots.filter(m=>p.cartes[m.id]&&p.cartes[m.id].du<=auj).sort((a,b)=>p.cartes[a.id].du-p.cartes[b.id].du);
+  // Après une pause, le retard est étalé : pas de mots nouveaux tant que la séance est pleine de révisions.
+  const n=du.length>=dose.rev?0:du.length>dose.rev*.6?Math.ceil(dose.neufs/2):dose.neufs;
+  const neufs=mots.filter(m=>!p.cartes[m.id]).slice(0,n),rev=du.slice(0,dose.rev);
+  const vus=melange(mots.filter(m=>p.cartes[m.id]&&!neufs.includes(m))).concat(neufs);
+  return{rev,neufs,oral:vus.slice(0,dose.oral),reste:du.length-rev.length};
+}
+function serie(p,auj=jour()){
+  const fait=j=>p.jours[j]&&p.jours[j].seances>0;let j=fait(auj)?auj:auj-1,n=0;
+  while(fait(j)){n++;j--}return n;
+}
+
+/* ───────── Voix ───────── */
+const AMUSANTES=/Eddy|Flo|Grandma|Grandpa|Oma|Opa|Reed|Rocko|Sandy|Shelley/i;
+let VOIX=[];
+function chargeVoix(){
+  if(!('speechSynthesis'in window))return;
+  const note=v=>(/premium/i.test(v.name+v.voiceURI)?4:0)+(/enhanced|erweitert|améliorée|natural|online/i.test(v.name+v.voiceURI)?2:0)-(AMUSANTES.test(v.name)?9:0);
+  VOIX=speechSynthesis.getVoices().filter(v=>/^de[-_]DE/i.test(v.lang)).sort((a,b)=>note(b)-note(a));
+}
+function parle(t,lent){
+  if(!('speechSynthesis'in window))return dit('Ce navigateur ne sait pas lire à voix haute.');
+  if(!VOIX.length)chargeVoix();
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=(lent?.6:.95)*D.reglages.vitesse;
+  const v=VOIX.find(v=>v.voiceURI===D.reglages.voix)||VOIX[0];if(v)u.voice=v;
+  u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))dit('La voix allemande n’a pas pu parler. Voir Nous, puis Voix.')};
+  window._u=u; // Safari coupe la voix si la phrase n'est plus référencée
+  speechSynthesis.speak(u);
+}
+const ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const son=t=>`<button class="son" data-dire="${esc(t)}" aria-label="Écouter : ${esc(t)}">${ICO}</button>`;
+const complet=m=>m.art?m.art+' '+m.de:m.de;
+const motHtml=m=>(m.art?`<span class="art ${m.art}">${m.art}</span> `:'')+`<span lang="de">${esc(m.de)}</span>`;
+const plHtml=m=>!m.art?'':m.pluriel_seul?'toujours au pluriel':m.pl?`pluriel : <span lang="de">die ${esc(m.pl)}</span>`:'pluriel rare ou inexistant';
+
+/* ───────── Écrans ───────── */
+// espaces insécables du français, dans le texte affiché seulement
+const typo=h=>h.replace(/>[^<]+/g,t=>t.replace(/ ([?!:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0'));
+let onglet='jour',cherche='';
+const ONGLETS={jour:'Aujourd’hui',mots:'Mots',nous:'Nous'};
+function affiche(){
+  document.documentElement.dataset.mode=D.reglages.mode==='auto'?(matchMedia('(prefers-color-scheme:light)').matches?'clair':'sombre'):D.reglages.mode;
+  $('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--fond').trim();
+  $('#app').className=S?'seance':'';
+  $('#nav').innerHTML=S||!D.actif?'':'<div>'+Object.entries(ONGLETS).map(([k,t])=>`<button data-onglet="${k}"${k===onglet?' aria-current="page"':''}>${t}</button>`).join('')+'</div>';
+  $('#nav').hidden=!!(S||!D.actif);
+  $('#app').innerHTML=typo(!D.actif?accueil():S?seance():{jour:ecranJour,mots:ecranMots,nous:ecranNous}[onglet]());
+}
+function accueil(){return`
+  <h1>Deutsch zu zweit</h1>
+  <p>L’allemand à deux, depuis zéro, jusqu’à la pharmacie et au laboratoire.</p>
+  <h2>Qui utilise ce téléphone ?</h2>
+  ${Object.keys(ROLE).map(id=>`<button class="btn sec" data-profil="${id}">${esc(nomDe(id))}<br><span class="doux petit">Objectif ${esc(D.profils[id].but)}</span></button>`).join('')}
+  <p class="doux petit">Vous pourrez ajouter vos prénoms et changer de profil dans l’onglet Nous.</p>`}
+function ecranJour(){
+  const p=P(),a=jour(),h=new Date().getHours(),salut=h<11?'Guten Morgen':h<18?'Guten Tag':'Guten Abend';
+  const c=composer(p,p.duree,MOTS,a),dim=a-new Date().getDay(),sem=[0,1,2,3,4,5,6].map(i=>(p.jours[dim+i]||{sec:0}).sec);
+  const tot=sem.reduce((x,y)=>x+y,0),s=serie(p,a),parJour=p.hebdo*60/5; // une gélule pleine = objectif réparti sur 5 jours
+  const vieux=D.exporte?a-jour(new Date(D.exporte)):Object.keys(p.cartes).length?99:0;
+  return`
+  <h1 lang="de">${salut}${p.nom?', '+esc(p.nom):''}</h1>
+  ${panne?`<p class="avis">${esc(panne)}</p>`:''}
+  <section aria-label="Votre semaine">
+    <div class="pilulier">${['So','Mo','Di','Mi','Do','Fr','Sa'].map((n,i)=>`<div class="case${dim+i===a?' auj':''}"><span lang="de">${n}</span><div class="gel"><i style="height:${Math.min(100,sem[i]/parJour*100)}%"></i></div>${sem[i]?Math.max(1,Math.round(sem[i]/60)):'–'}</div>`).join('')}</div>
+    <p class="doux petit" style="margin-top:10px">${duree(tot)} cette semaine, sur ${duree(p.hebdo*60)} visées. ${s?'Série : '+nb(s,'jour')+'.':'Une séance aujourd’hui commence votre série.'}</p>
+  </section>
+  <section><h2>Combien de temps avez-vous ?</h2>
+    <div class="durees" style="margin-top:12px">${[15,30,45,60].map(m=>`<button data-duree="${m}" aria-pressed="${m===p.duree}">${m}<small>min</small></button>`).join('')}</div></section>
+  <section>
+    <button class="btn" style="margin-bottom:10px" data-go="1"${c.rev.length+c.neufs.length+c.oral.length?'':' disabled'}>Commencer la séance</button>
+    <ol class="plan"><li><span>Réviser</span><b>${nb(c.rev.length,'mot')}</b></li><li><span>Apprendre</span><b>${nb(c.neufs.length,'mot nouveau','mots nouveaux')}</b></li><li><span>Répéter à voix haute</span><b>${nb(c.oral.length,'phrase')}</b></li></ol>
+    ${c.reste?`<p class="petit doux" style="margin-top:10px">${nb(c.reste,'révision')} en plus ${c.reste>1?'attendent':'attend'} les prochaines séances.</p>`:''}
+    ${p.duree>15&&Object.keys(p.cartes).length<60?'<p class="petit doux" style="margin-top:10px">Au début, vous finirez plus tôt que prévu : il y a encore peu de mots à réviser.</p>':''}
+  </section>
+  ${vieux>=7?`<section class="avis"><p>${D.exporte?`Dernière sauvegarde il y a ${vieux} jours.`:'Vous n’avez pas encore de sauvegarde.'} Safari peut effacer les données d’un site.</p><button class="btn sec" style="margin-top:10px" data-exporter="1">Exporter mes données</button></section>`:''}`}
+function ecranMots(){
+  const p=P(),q=cherche.trim().toLowerCase();
+  const ligne=m=>`<div class="mot"><div><b>${motHtml(m)}</b><br>${esc(m.fr)}${m.art?`<br><span class="doux petit">${plHtml(m)}</span>`:''}</div>${son(complet(m))}</div>`;
+  const trouves=q?MOTS.filter(m=>(complet(m)+' '+m.fr).toLowerCase().includes(q)):[];
+  return`<h1>Mots</h1>
+  <label>Chercher en allemand ou en français<input type="search" id="q" value="${esc(cherche)}" autocomplete="off" autocapitalize="off"></label>
+  <div id="liste">${q?(trouves.length?trouves.slice(0,60).map(ligne).join(''):'<p>Aucun mot trouvé. Essayez un autre mot.</p>')
+  :THEMES.map(t=>{const l=MOTS.filter(m=>m.theme===t.id),vus=l.filter(m=>p.cartes[m.id]).length;return`<details><summary><span>${esc(t.nom)}</span><span class="doux petit">${vus} sur ${l.length}</span></summary>${l.map(ligne).join('')}</details>`}).join('')}</div>`}
+function bilan(p){const c=Object.values(p.cartes);return{vus:c.length,solides:c.filter(x=>x.int>=21).length,sec:Object.values(p.jours).reduce((s,j)=>s+j.sec,0),serie:serie(p)}}
+function ecranNous(){
+  const p=P(),durs=MOTS.filter(m=>(p.cartes[m.id]?.oublis||0)>=2).sort((a,b)=>p.cartes[b.id].oublis-p.cartes[a.id].oublis).slice(0,10);
+  return`<h1>Nous</h1>
+  ${Object.keys(ROLE).map(id=>{const x=D.profils[id],b=bilan(x);return`<section><h2>${esc(nomDe(id))}</h2><p class="doux petit">${x.nom?esc(ROLE[id])+'. ':''}Objectif ${esc(x.but)}</p>
+   <dl class="chiffres" style="margin-top:10px"><dt>Mots commencés</dt><dd>${b.vus} sur ${MOTS.length}</dd><dt>Mots bien ancrés (revus après 3 semaines ou plus)</dt><dd>${b.solides}</dd><dt>Temps total</dt><dd>${duree(b.sec)}</dd><dt>Série</dt><dd>${nb(b.serie,'jour')}</dd></dl>
+   ${id===D.actif?'<p class="petit" style="margin-top:10px">Profil utilisé maintenant</p>':`<button class="btn sec" style="margin-top:12px" data-profil="${id}">Passer à ce profil</button>`}</section>`}).join('')}
+  ${durs.length?`<section><h2>Vos mots difficiles</h2>${durs.map(m=>`<div class="mot"><div><b>${motHtml(m)}</b><br>${esc(m.fr)}</div>${son(complet(m))}</div>`).join('')}</section>`:''}
+  <section><h2>Mes réglages</h2>
+   <label style="margin-top:12px">Prénom<input type="text" id="nom" maxlength="30" value="${esc(p.nom)}" autocomplete="off"></label>
+   <label style="margin-top:14px">Objectif par semaine<select id="hebdo">${[60,120,180,240,300,420,600].map(m=>`<option value="${m}"${m===p.hebdo?' selected':''}>${m/60} h</option>`).join('')}</select></label>
+   <label style="margin-top:14px">Apparence<select id="mode">${[['sombre','Sombre'],['clair','Claire'],['auto','Comme l’iPhone']].map(([k,t])=>`<option value="${k}"${k===D.reglages.mode?' selected':''}>${t}</option>`).join('')}</select></label></section>
+  <section><h2>Voix</h2>
+   ${VOIX.length?`<label style="margin-top:12px">Voix allemande<select id="voix">${VOIX.map(v=>`<option value="${esc(v.voiceURI)}"${v.voiceURI===D.reglages.voix?' selected':''}>${esc(v.name)}</option>`).join('')}</select></label>`:'<p class="avis" style="margin-top:12px">Aucune voix allemande trouvée sur cet appareil.</p>'}
+   <label style="margin-top:14px">Vitesse<select id="vitesse">${[[.8,'Plus lente'],[1,'Normale'],[1.1,'Plus rapide']].map(([k,t])=>`<option value="${k}"${k===D.reglages.vitesse?' selected':''}>${t}</option>`).join('')}</select></label>
+   <button class="btn sec" style="margin-top:12px" data-dire="Guten Tag! Wie kann ich Ihnen helfen?">Écouter la voix</button>
+   <p class="doux petit" style="margin-top:10px">Pour une voix plus naturelle sur iPhone, cherchez « Voix » dans Réglages, Accessibilité, puis téléchargez une voix allemande améliorée ou premium.</p></section>
+  <section><h2>Sauvegarde et échange</h2>
+   <p class="petit doux" style="margin:8px 0 12px">Exportez chaque semaine. Pour comparer vos progrès, envoyez ce fichier à l’autre téléphone et importez-le là-bas.</p>
+   <div class="ligne"><button class="btn sec" data-exporter="1">Exporter</button><button class="btn sec" data-importer="1">Importer</button></div>
+   <input type="file" id="fichier" accept=".json,application/json" hidden>
+   ${avant()?'<button class="btn sec" style="margin-top:10px" data-annuler="1">Annuler le dernier import</button>':''}</section>
+  <section><h2>Contenu</h2><p class="petit" style="margin-top:8px">${MOTS.length} mots, ${THEMES.length} thèmes${D.ajouts.length?`, dont ${nb(D.ajouts.length,'mot ajouté','mots ajoutés')} par vous`:''}. Pour en ajouter, importez un fichier JSON contenant une liste de mots.</p>
+   ${ERREURS.length?`<div class="avis" style="margin-top:12px"><p><b>${nb(ERREURS.length,'erreur')} dans le contenu</b></p>${ERREURS.slice(0,20).map(e=>`<p class="petit">${esc(e)}</p>`).join('')}</div>`:''}</section>`}
+
+/* ───────── Séance ───────── */
+let S=null,compteur=null,dernier=0;
+function demarrer(){
+  const p=P(),c=composer(p,p.duree,MOTS,jour()),file=c.rev.map(m=>({t:'q',m}));
+  melange(file);
+  for(let i=0;i<c.neufs.length;i+=5){const g=c.neufs.slice(i,i+5);file.push(...g.map(m=>({t:'neuf',m})),...melange(g.map(m=>({t:'q',m}))))}
+  file.push(...c.oral.map(m=>({t:'oral',m})));
+  if(!file.length)return;
+  S={file,i:0,vu:false,rep:null,sec:0,justes:0,notes:0,neufs:0,fin:false};
+  dernier=Date.now();clearInterval(compteur);
+  compteur=setInterval(()=>{ // le temps ne compte pas si l'écran est caché ou après une minute sans geste
+    if(document.hidden||Date.now()-dernier>6e4)return;S.sec++;auJour().sec++;if(S.sec%15===0)garde()},1000);
+}
+function finir(complete){
+  clearInterval(compteur);if('speechSynthesis'in window)speechSynthesis.cancel();
+  if(complete){auJour().seances++;S.fin=true}else S=null;garde();
+}
+const sensFR=c=>c&&c.rep>=2&&c.rep%2===0; // une fois connu, le mot est aussi demandé du français vers l'allemand
+function seance(){
+  if(S.fin)return`<h1 lang="de">Gut gemacht!</h1><p>La séance est finie.</p>
+   <dl class="chiffres"><dt>Temps</dt><dd>${duree(S.sec)}</dd><dt>Mots nouveaux</dt><dd>${S.neufs}</dd><dt>Réponses sues du premier coup</dt><dd>${S.justes} sur ${S.notes}</dd><dt>Série</dt><dd>${nb(serie(P()),'jour')}</dd></dl>
+   <button class="btn" data-fermer="1">Revenir à l’accueil</button>`;
+  const{t,m,bis}=S.file[S.i],haut=`<div class="haut"><button data-fermer="1" aria-label="Arrêter la séance">✕</button><progress max="${S.file.length}" value="${S.i}" aria-label="Avancement"></progress><span class="petit">${S.i+1} sur ${S.file.length}</span></div>`;
+  const bande=m.art?`style="--bande:var(--${m.art})"`:'';
+  const dos=`<p class="grand">${motHtml(m)}</p><p class="pl">${plHtml(m)}</p><p style="font-size:1.25rem;margin-top:10px">${esc(m.fr)}</p><hr><p class="ex" lang="de">${esc(m.ex)}</p><p class="pl">${esc(m.exFr)}</p><div class="sons"><button class="btn sec" data-dire="${esc(complet(m))}">Mot</button><button class="btn sec" data-dire="${esc(m.ex)}">Phrase</button><button class="btn sec" data-lent="${esc(m.ex)}">Lentement</button></div>`;
+  if(t==='neuf')return haut+`<div class="etiq" ${bande}><p class="cons">Mot nouveau. Écoutez-le et répétez-le.</p>${dos}</div><button class="btn" data-suite="1">Mot suivant</button>`;
+  if(t==='oral')return haut+`<div class="etiq"><p class="cons">Écoutez, puis répétez à voix haute.</p><p class="grand" lang="de" style="font-size:1.9rem">${esc(m.ex)}</p><p class="pl" style="margin-top:12px">${esc(m.exFr)}</p><div class="sons"><button class="btn sec" data-dire="${esc(m.ex)}">Écouter</button><button class="btn sec" data-lent="${esc(m.ex)}">Lentement</button></div></div><button class="btn" data-suite="1">J’ai répété</button>`;
+  const c=P().cartes[m.id],fr=sensFR(c),quizArt=m.art&&!m.pluriel_seul&&!fr;
+  if(!S.vu)return haut+(fr
+   ?`<div class="etiq"><p class="cons">Dites-le en allemand${m.art?', avec l’article':''}.</p><p class="grand">${esc(m.fr)}</p></div><button class="btn" data-voir="1">Voir la réponse</button>`
+   :`<div class="etiq"><p class="cons">${quizArt?'Que veut dire ce mot ? Puis choisissez son article.':'Que veut dire ce mot ?'}</p><p class="grand" lang="de">${esc(m.de)}</p></div>${quizArt?`<div class="b3">${['der','die','das'].map(a=>`<button class="btn ${a}" data-art="${a}">${a}</button>`).join('')}</div><button class="btn sec" data-voir="1">Je ne sais pas</button>`:'<button class="btn" data-voir="1">Voir la réponse</button>'}`);
+  const rate=S.rep!==null&&S.rep!==m.art,av=S.rep===null?'':rate?`<p class="faux">Vous avez répondu « ${S.rep} ». C’est « ${m.art} ».</p>`:'<p class="juste">L’article est juste.</p>';
+  const q=n=>{const x=sm2(c,n,0).int;return x>=60?Math.round(x/30)+' mois':nb(x,'jour')};
+  return haut+`<div class="etiq" ${bande}>${av}${dos}</div>`+(bis
+   ?`<div class="ligne"><button class="btn sec" data-bis="0">Encore</button><button class="btn" data-bis="1">Je le sais</button></div>`
+   :`<div class="b4"><button class="btn sec" data-note="1">Oublié<small>à revoir</small></button><button class="btn sec" data-note="3">Difficile<small>${q(3)}</small></button><button class="btn" data-note="4"${rate?' disabled':''}>Su<small>${q(4)}</small></button><button class="btn sec" data-note="5"${rate?' disabled':''}>Facile<small>${q(5)}</small></button></div>`);
+}
+function suivant(){S.i++;S.vu=false;S.rep=null;if(S.i>=S.file.length)finir(true);affiche();scrollTo(0,0)}
+function noter(q){
+  const{m}=S.file[S.i],p=P(),j=auJour();
+  if(!p.cartes[m.id]){j.neufs++;S.neufs++}else j.rev++;
+  p.cartes[m.id]=sm2(p.cartes[m.id],q,jour());S.notes++;
+  if(q<3)S.file.splice(Math.min(S.i+4,S.file.length),0,{t:'q',m,bis:true});else S.justes++;
+  garde();suivant();
+}
+
+/* ───────── Sauvegarde ───────── */
+const AVANT=CLE+'.avant';const avant=()=>{try{return localStorage.getItem(AVANT)}catch(e){return null}};
+async function exporter(){
+  const nom=`deutsch-${new Date().toLocaleDateString('sv')}.json`,f=new File([JSON.stringify({...D,format:'deutsch',actif:undefined},null,1)],nom,{type:'application/json'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:nom});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nom;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)}
+    D.exporte=Date.now();garde(false);affiche();dit('Sauvegarde créée : '+nom);
+  }catch(e){dit(e.name==='AbortError'?'Export annulé.':'L’export a échoué : '+e.message)}
+}
+const entier=x=>Number.isFinite(x)&&x>=0;
+function profilValide(x){
+  return x&&typeof x==='object'&&typeof x.nom==='string'&&typeof x.but==='string'&&entier(x.maj)&&entier(x.hebdo)&&x.hebdo>0&&DOSES[x.duree]&&x.cartes&&x.jours
+   &&Object.values(x.cartes).every(c=>c&&['ef','rep','int','du','oublis'].every(k=>entier(c[k])))&&Object.values(x.jours).every(j=>j&&['sec','rev','neufs','seances'].every(k=>entier(j[k])));
+}
+let recu=null;
+function lire(texte){
+  let x;try{x=JSON.parse(texte)}catch(e){return dit('Ce fichier n’est pas un fichier JSON lisible. Rien n’a changé.')}
+  if(Array.isArray(x)){
+    const r=verifie(x,THEMES,new Set(MOTS.map(m=>m.id)));
+    if(r.err.length){alert('Rien n’a été ajouté. À corriger :\n\n'+r.err.slice(0,12).join('\n'));return}
+    D.ajouts.push(...r.ok);garde(false);chargeContenu();affiche();return dit(nb(r.ok.length,'mot ajouté','mots ajoutés')+'.');
+  }
+  if(x.format!=='deutsch'||!x.profils||!Object.keys(ROLE).every(k=>profilValide(x.profils[k])))return dit('Ce fichier n’est pas une sauvegarde complète de cette application. Rien n’a changé.');
+  recu=x;$('#dit').textContent='';choixImport();
+}
+function choixImport(){
+  const quand=t=>t?new Date(t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'jamais utilisé';
+  $('#nav').hidden=true;
+  $('#app').innerHTML=`<h1>Importer</h1><p>Choisissez les profils à remplacer sur ce téléphone.</p>
+  ${Object.keys(ROLE).map(id=>{const f=recu.profils[id],l=D.profils[id];return`<label class="coche"><input type="checkbox" data-imp="${id}"${f.maj>l.maj?' checked':''}${f.maj?'':' disabled'}><span>${esc(f.nom||ROLE[id])}<br><span class="doux petit">Fichier : ${nb(Object.keys(f.cartes).length,'mot')}, ${quand(f.maj)}<br>Ce téléphone : ${nb(Object.keys(l.cartes).length,'mot')}, ${quand(l.maj)}</span></span></label>`}).join('')}
+  <p class="petit doux">Un profil plus récent dans le fichier est déjà coché. Vous pourrez annuler l’import.</p>
+  <button class="btn" data-confirmer="1">Importer les profils cochés</button><button class="btn sec" style="margin-top:10px" data-abandon="1">Ne rien importer</button>`;scrollTo(0,0);
+}
+function confirmer(){
+  const ids=[...document.querySelectorAll('[data-imp]:checked')].map(e=>e.dataset.imp);
+  if(ids.length)try{localStorage.setItem(AVANT,JSON.stringify(D))}catch(e){return dit('Pas assez de place pour garder une copie. Rien n’a changé.')}
+  ids.forEach(id=>D.profils[id]=recu.profils[id]);
+  const r=verifie(recu.ajouts||[],THEMES,new Set(MOTS.map(m=>m.id)));D.ajouts.push(...r.ok);
+  recu=null;garde(false);chargeContenu();affiche();dit(ids.length?'Import terminé.':r.ok.length?'Mots ajoutés.':'Aucun profil choisi. Rien n’a changé.');
+}
+
+/* ───────── Gestes ───────── */
+document.addEventListener('click',e=>{
+  dernier=Date.now();const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.dire)return parle(d.dire);if(d.lent)return parle(d.lent,true);
+  if(d.onglet){onglet=d.onglet;cherche='';affiche();return scrollTo(0,0)}
+  if(d.profil){D.actif=d.profil;garde(false);affiche();return scrollTo(0,0)}
+  if(d.duree){P().duree=+d.duree;garde();return affiche()}
+  if(d.go){demarrer();affiche();return scrollTo(0,0)}
+  if(d.fermer){if(S.fin){S=null}else finir(false);affiche();return scrollTo(0,0)}
+  if(d.suite)return suivant();
+  if(d.voir||d.art){S.vu=true;S.rep=d.art||null;const m=S.file[S.i].m;affiche();return parle(complet(m))}
+  if(d.note)return noter(+d.note);
+  if(d.bis){if(d.bis==='0')S.file.splice(Math.min(S.i+4,S.file.length),0,S.file[S.i]);return suivant()}
+  if(d.exporter)return exporter();if(d.importer)return $('#fichier').click();
+  if(d.confirmer)return confirmer();if(d.abandon){recu=null;return affiche()}
+  if(d.annuler){if(!confirm('Revenir aux données d’avant l’import ? Ce que vous avez fait depuis sera perdu.'))return;const a=D.actif;D=JSON.parse(avant());D.actif=a;localStorage.removeItem(AVANT);garde(false);chargeContenu();affiche();dit('L’import est annulé.')}
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){cherche=e.target.value;const t=document.createElement('div');t.innerHTML=ecranMots();$('#liste').replaceWith(t.querySelector('#liste'))}});
+document.addEventListener('change',e=>{
+  const{id,value:v,files}=e.target;
+  if(id==='fichier'){if(files[0])files[0].text().then(lire);e.target.value='';return}
+  if(id==='nom')P().nom=v.trim();else if(id==='hebdo')P().hebdo=+v;else if(id==='mode')D.reglages.mode=v;else if(id==='voix')D.reglages.voix=v;else if(id==='vitesse')D.reglages.vitesse=+v;else return;
+  garde(id==='nom'||id==='hebdo');const y=scrollY;affiche();scrollTo(0,y);if(id==='voix'||id==='vitesse')parle('Guten Tag! Wie kann ich Ihnen helfen?');
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(D.actif&&S&&!S.fin)garde()}else if(!S&&!recu)affiche()});
+
+charge();chargeContenu();chargeVoix();
+if('speechSynthesis'in window)speechSynthesis.onvoiceschanged=()=>{chargeVoix();if(onglet==='nous'&&!S&&!recu&&D.actif&&!$('#app').contains(document.activeElement))affiche()};
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>dit('Le mode hors ligne n’a pas pu s’installer.'));
+affiche();
+</script>
+</body>
+</html>
