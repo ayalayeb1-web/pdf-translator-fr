@@ -42,8 +42,8 @@ const R=__dirname,T=require('os').tmpdir()+'/deutsch-test';fs.mkdirSync(T+'/shot
    await large(n);if(n==='a1-1-hoeren')await p.screenshot({path:'shots/44-corrige.png',fullPage:true});
    assert.equal(await score(),ex[0]==='b'?k==='lesen'||k==='hoeren'?30:100:ex[1]==='1'?15:k==='sprechen'?25:20,n);await p.click('.btn[data-xquitte]');
   }};
- await joue('a1-1');await joue('a2-1');
- assert.deepEqual(await p.evaluate(()=>['a1-1','a2-1'].map(i=>bilanExamen(EXAMENS.find(e=>e.id===i),P().examens[i]))),[{total:100,ok:true},{total:100,ok:true}]);
+ await joue('a1-1');await joue('a2-1');await joue('a2-2');
+ assert.deepEqual(await p.evaluate(()=>['a1-1','a2-1','a2-2'].map(i=>bilanExamen(EXAMENS.find(e=>e.id===i),P().examens[i]))),[{total:100,ok:true},{total:100,ok:true},{total:100,ok:true}]);
  await p.screenshot({path:'shots/45-fait.png',fullPage:true});
  // seuils officiels : 60 sur 100 ; en A2, l'écrit sous 45 ou l'oral sous 15 fait échouer
  assert.deepEqual(await p.evaluate(()=>{

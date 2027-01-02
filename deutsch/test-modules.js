@@ -41,7 +41,7 @@ const R=__dirname,T=require('os').tmpdir()+'/deutsch-test';fs.mkdirSync(T+'/shot
   await p.click('[data-retour]');
  }
  // les examens Goethe gardent leur barème et leur compte
- assert.deepEqual(await p.evaluate(()=>EXAMENS.filter(e=>!e.module).map(e=>e.parties.map(maxi).join())),['15,15,15,15','15,15,15,15','20,20,20,25','30,30,100,100']);
+ assert.deepEqual(await p.evaluate(()=>EXAMENS.filter(e=>!e.module).map(e=>e.parties.map(maxi).join())),['15,15,15,15','15,15,15,15','20,20,20,25','20,20,20,25','30,30,100,100']);
  assert.equal(await p.evaluate(()=>bilan(P()).examens),0);
  await p.click('[data-onglet=examens]');assert.equal(await p.locator('[data-xouvre*="fsp"],[data-xouvre*="sit-"]').count(),0);
  // ajouté aux séances, le module passe en premier, pour ce profil seulement
