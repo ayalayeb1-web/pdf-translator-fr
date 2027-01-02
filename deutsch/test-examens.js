@@ -21,7 +21,7 @@ const R=__dirname,T=require('os').tmpdir()+'/deutsch-test';fs.mkdirSync(T+'/shot
  const score=()=>p.evaluate(()=>X.pts);
  // un examen entier, tout juste
  const joue=async ex=>{
-  for(const k of ex==='a2-1'?['lesen','hoeren','schreiben','sprechen']:['hoeren','lesen','schreiben','sprechen']){
+  for(const k of ex!=='a1-1'&&ex!=='a1-2'?['lesen','hoeren','schreiben','sprechen']:['hoeren','lesen','schreiben','sprechen']){
    const n=`${ex}-${k}`;await p.click(`[data-xouvre="${ex}|${k}"]`);if(ex==='a1-1')await p.screenshot({path:`shots/41-${k}-intro.png`});
    await p.click('[data-xdebut="1"]');const nb=await p.evaluate(()=>part().blocs.length);
    for(let i=0;i<nb;i++){
@@ -40,7 +40,7 @@ const R=__dirname,T=require('os').tmpdir()+'/deutsch-test';fs.mkdirSync(T+'/shot
     await p.click('[data-xvalide]');
    }
    await large(n);if(n==='a1-1-hoeren')await p.screenshot({path:'shots/44-corrige.png',fullPage:true});
-   assert.equal(await score(),ex[1]==='1'?15:k==='sprechen'?25:20,n);await p.click('.btn[data-xquitte]');
+   assert.equal(await score(),ex[0]==='b'?k==='lesen'||k==='hoeren'?30:100:ex[1]==='1'?15:k==='sprechen'?25:20,n);await p.click('.btn[data-xquitte]');
   }};
  await joue('a1-1');await joue('a2-1');
  assert.deepEqual(await p.evaluate(()=>['a1-1','a2-1'].map(i=>bilanExamen(EXAMENS.find(e=>e.id===i),P().examens[i]))),[{total:100,ok:true},{total:100,ok:true}]);
@@ -49,6 +49,17 @@ const R=__dirname,T=require('os').tmpdir()+'/deutsch-test';fs.mkdirSync(T+'/shot
  assert.deepEqual(await p.evaluate(()=>{
   const t=(n,...v)=>{const f={};['hoeren','lesen','schreiben','sprechen'].forEach((k,i)=>f[k]={pts:v[i]});const b=bilanExamen(EXAMENS.find(e=>e.niveau===n),f);return[b.total,b.ok]};
   return[t('A1',9,9,9,9),t('A1',9,9,9,8),t('A2',20,20,20,14.5),t('A2',12,12,11,25),t('A2',12,12,12,15)]}),[[60,true],[58,false],[90,false],[69,false],[60,true]]);
+ // B1 : quatre modules notés chacun sur 100, seuil à 60 ; un contenu noté zéro annule tout le Teil
+ await joue('b1-1');assert.equal(await p.locator('text=100 sur 100, au-dessus du seuil').count(),1);await p.screenshot({path:'shots/49-b1.png',fullPage:true});
+ assert.deepEqual(await p.evaluate(()=>{const e=EXAMENS.find(e=>e.id==='b1-1'),[l]=e.parties;return[surCent(e,l,18),surCent(e,l,17),/en dessous/.test(bilanModules(e,{lesen:{pts:17}})),/en dessous/.test(bilanModules(e,{lesen:{pts:18}}))]}),[60,57,true,false]);
+ await p.click('[data-xouvre="b1-1|schreiben"]');await p.click('[data-xdebut="0"]');await p.click('[data-xbloc="1"]');await p.click('[data-xbloc="1"]');await p.click('[data-xrendre]');
+ for(const[i,v]of await p.evaluate(()=>part().grille.map((g,i)=>[i,i?g.n[0][0]:0])))await p.click(`[data-xnote="${i}|${v}"]`);
+ await p.click('[data-xvalide]');assert.equal(await score(),60);await p.click('.btn[data-xquitte]');
+ // trois personnes, trois voix différentes (ici deux voix, la troisième plus grave), noms dans la transcription
+ await p.click('[data-xouvre="b1-1|hoeren"]');await p.click('[data-xdebut="0"]');for(let i=0;i<3;i++)await p.click('[data-xbloc="1"]');
+ await p.evaluate(()=>{window.__dit=[];const f=speechSynthesis.speak;window.__ton=[];speechSynthesis.speak=u=>{window.__ton.push(u.voice.name+(u.pitch||1));f(u)}});
+ await p.click('[data-xjoue="3.0"]');assert.deepEqual(await p.evaluate(()=>[...new Set(window.__ton)]),['Anna1','Markus1','Anna0.7']);
+ await p.click('[data-xrendre]');assert(await p.$('text=Frau Keller : Ehrlich gesagt'));await p.click('.btn[data-xquitte]');
  // écoute : deux voix, deux fois au plus, une panne n'est pas comptée
  const E='[data-xjoue="0.0"]',texte=t=>p.waitForFunction(t=>document.querySelector('[data-xjoue="0.0"]').textContent===t,t);
  await p.click('[data-xouvre="a1-2|hoeren"]');await p.click('[data-xdebut="1"]');await p.evaluate(()=>{window.__dit=[];window.__panne=true});
@@ -75,7 +86,7 @@ const R=__dirname,T=require('os').tmpdir()+'/deutsch-test';fs.mkdirSync(T+'/shot
  const[,q]=await tel();q.on('dialog',d=>d.accept());await q.click('[data-profil=lui]');await q.click('[data-onglet=nous]');
  await q.setInputFiles('#fichier','e3.json');await q.click('[data-confirmer]');
  assert.deepEqual(await q.evaluate(()=>[D.profils.elle.examens['a1-2'].lesen.pts,D.profils.elle.encours,D.actif]),[15,null,'lui']);
- const x=JSON.parse(fs.readFileSync('e3.json'));x.profils.elle.examens['a1-1'].lesen.pts=99;fs.writeFileSync('e4.json',JSON.stringify(x));
+ const x=JSON.parse(fs.readFileSync('e3.json'));x.profils.elle.examens['a1-1'].lesen.pts=16;fs.writeFileSync('e4.json',JSON.stringify(x));
  await q.setInputFiles('#fichier','e4.json');await q.waitForTimeout(200);assert(!(await q.$('[data-confirmer]')));
  // petit écran ; sans voix allemande, textes affichés et pas d'épreuve notée
  await q.evaluate(()=>{window.__sansvoix=true;chargeVoix()});await q.setViewportSize({width:320,height:640});await q.click('[data-onglet=examens]');await q.screenshot({path:'shots/48-320.png'});
