@@ -11,7 +11,7 @@ const R=__dirname;const T=require('os').tmpdir()+'/deutsch-test';fs.mkdirSync(T+
  // SM-2 : valeurs de référence
  const r=await p.evaluate(()=>{let c,o=[];for(const q of[4,4,4,4,1,4]){c=sm2(c,q,0);o.push([c.rep,c.int,+c.ef.toFixed(2)])}return o});
  assert.deepEqual(r,[[1,1,2.5],[2,6,2.5],[3,15,2.5],[4,38,2.5],[0,1,1.96],[1,1,1.96]]);
- assert.deepEqual(await p.evaluate(()=>[MOTS.length,THEMES.length,ERREURS]),[912,37,[]]);
+ assert.deepEqual(await p.evaluate(()=>[MOTS.length,THEMES.length,ERREURS]),[1262,48,[]]);
  // chaque verbe de la liste montre son passé ; les mots A1 passent avant les mots A2
  assert.deepEqual(await p.evaluate(()=>{const n=MOTS.filter(m=>!moduleDe(m)).map(m=>m.niveau);return[plHtml(MOTS.find(m=>m.de==='umziehen')).includes('ist umgezogen'),n.lastIndexOf('A1')<n.indexOf('A2')]}),[true,true]);
  // retard étalé et série
@@ -51,10 +51,10 @@ const R=__dirname;const T=require('os').tmpdir()+'/deutsch-test';fs.mkdirSync(T+
  await q.click('[data-annuler]');assert.equal(await q.evaluate(()=>Object.keys(D.profils.elle.cartes).length),0);
  // contenu ajouté : mauvais puis bon
  const w={id:'x1',de:'Zelle',art:'die',pl:'Zellen',fr:'la cellule',ex:'Die Zelle ist klein.',exFr:'La cellule est petite.',theme:'apotheke'};
- fs.writeFileSync('w.json',JSON.stringify([{...w,art:'dre'}]));await q.setInputFiles('#fichier','w.json');await q.waitForTimeout(200);assert.equal(await q.evaluate(()=>MOTS.length),912);
- fs.writeFileSync('w.json',JSON.stringify([w]));await q.setInputFiles('#fichier','w.json');await q.waitForFunction(()=>MOTS.length===913);
+ fs.writeFileSync('w.json',JSON.stringify([{...w,art:'dre'}]));await q.setInputFiles('#fichier','w.json');await q.waitForTimeout(200);assert.equal(await q.evaluate(()=>MOTS.length),1262);
+ fs.writeFileSync('w.json',JSON.stringify([w]));await q.setInputFiles('#fichier','w.json');await q.waitForFunction(()=>MOTS.length===1263);
  // hors ligne, serveur éteint
- await q.evaluate(()=>navigator.serviceWorker.ready);srv.close();srv.closeAllConnections();await c2.setOffline(true);await q.reload();await q.waitForSelector('text=Combien de temps');assert.equal(await q.evaluate(()=>MOTS.length),913);
+ await q.evaluate(()=>navigator.serviceWorker.ready);srv.close();srv.closeAllConnections();await c2.setOffline(true);await q.reload();await q.waitForSelector('text=Combien de temps');assert.equal(await q.evaluate(()=>MOTS.length),1263);
  // clair, petit écran, débordement
  await q.setViewportSize({width:320,height:568});await q.evaluate(()=>{D.reglages.mode='clair';affiche()});await q.screenshot({path:'shots/12-clair320.png',fullPage:true});
  for(const o of['jour','mots','nous']){await q.click(`[data-onglet=${o}]`);assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),o)}
